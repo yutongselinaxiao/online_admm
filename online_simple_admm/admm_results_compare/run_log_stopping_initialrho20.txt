@@ -1,0 +1,33 @@
+ADMM runs on synthetic instance (n=100, seed=123)
+============================================================
+
+Method: offline
+  Iterations: 123
+  Final rho: 20.000000
+  Final objective: 391.538100
+
+------------------------------------------------------------
+Method: analytic-balance
+  Iterations: 267
+  Final rho: 21.822658
+  Final objective: 392.285461
+
+------------------------------------------------------------
+Method: analytic-sum
+  Iterations: 266
+  Final rho: 21.822670
+  Final objective: 392.285489
+
+------------------------------------------------------------
+Method: finite_diff-balance
+  Iterations: 265
+  Final rho: 21.823995
+  Final objective: 392.285518
+
+------------------------------------------------------------
+Method: finite_diff-sum
+  Iterations: 276
+  Final rho: 16.316785
+  Final objective: 392.285588
+
+------------------------------------------------------------

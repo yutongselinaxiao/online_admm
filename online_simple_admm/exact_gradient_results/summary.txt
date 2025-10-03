@@ -1,0 +1,30 @@
+=== Summary for loss_type=bal, param=rho ===
+final rho: 35.20662091134627
+iters: 708
+last ||r||, ||s||: 1.0004324193393283e-06, 0.0007754489280420584
+
+=== Summary for loss_type=bal, param=nu ===
+final rho: 0.22328389280896638
+iters: 15
+last ||r||, ||s||: 0.00040729920915604645, 0.0007589724459433278
+
+=== Summary for loss_type=sum, param=rho ===
+final rho: 0.18721677859956623
+iters: 14
+last ||r||, ||s||: 0.0003609150929846623, 0.0005351378573624122
+
+=== Summary for loss_type=sum, param=nu ===
+final rho: 0.4352566958897579
+iters: 16
+last ||r||, ||s||: 0.00013519294590519373, 0.0005571951716828526
+
+=== Summary for loss_type=lyap, param=rho ===
+final rho: 0.3346109165857818
+iters: 16
+last ||r||, ||s||: 0.000338325377223119, 0.0007466341038738106
+
+=== Summary for loss_type=lyap, param=nu ===
+final rho: 0.5616126157809898
+iters: 18
+last ||r||, ||s||: 0.00011560367490343053, 0.0007050743681781811
+

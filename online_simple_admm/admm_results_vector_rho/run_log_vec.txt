@@ -1,0 +1,33 @@
+ADMM vector-rho runs (n=100, seed=1)
+============================================================
+
+Method: scalar-fixed
+  Iterations: 26
+  Final objective: 62.869375
+  Final rho stats (vec): min 1.000e+00, median 1.000e+00, max 1.000e+00
+
+------------------------------------------------------------
+Method: scalar-online-balance
+  Iterations: 1500
+  Final objective: 115.176325
+  Final rho stats (vec): min 2.579e-02, median 6.515e-01, max 1.000e+04
+
+------------------------------------------------------------
+Method: vector-fixed
+  Iterations: 26
+  Final objective: 62.869375
+  Final rho stats (vec): min 1.000e+00, median 1.000e+00, max 1.000e+00
+
+------------------------------------------------------------
+Method: vector-online-balance
+  Iterations: 1500
+  Final objective: 115.176325
+  Final rho stats (vec): min 2.579e-02, median 6.515e-01, max 1.000e+04
+
+------------------------------------------------------------
+Method: vector-online-sum
+  Iterations: 1500
+  Final objective: 62.748462
+  Final rho stats (vec): min 1.631e-02, median 1.058e+00, max 1.122e+00
+
+------------------------------------------------------------

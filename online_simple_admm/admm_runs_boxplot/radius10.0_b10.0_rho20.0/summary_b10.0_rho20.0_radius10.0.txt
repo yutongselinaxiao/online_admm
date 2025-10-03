@@ -1,0 +1,56 @@
+Trials: 30, n=100, max_iter=1500
+============================================================
+offline_rho0.2:
+  mean iters   : 98.9
+  median iters : 96.5
+  IQR (Q1–Q3)  : 90.5 – 112.2
+  success rate : 100.0%
+------------------------------------------------------------
+offline_rho2.0:
+  mean iters   : 20.2
+  median iters : 19.0
+  IQR (Q1–Q3)  : 18.0 – 20.0
+  success rate : 100.0%
+------------------------------------------------------------
+offline_rho20.0:
+  mean iters   : 153.8
+  median iters : 142.5
+  IQR (Q1–Q3)  : 133.0 – 161.8
+  success rate : 100.0%
+------------------------------------------------------------
+offline_rho200.0:
+  mean iters   : 1368.0
+  median iters : 1382.5
+  IQR (Q1–Q3)  : 1289.0 – 1500.0
+  success rate : 70.0%
+------------------------------------------------------------
+offline_rho2000.0:
+  mean iters   : 1500.0
+  median iters : 1500.0
+  IQR (Q1–Q3)  : 1500.0 – 1500.0
+  success rate : 0.0%
+------------------------------------------------------------
+analytic-balance:
+  mean iters   : 21.8
+  median iters : 22.0
+  IQR (Q1–Q3)  : 21.0 – 23.0
+  success rate : 100.0%
+------------------------------------------------------------
+analytic-sum:
+  mean iters   : 20.1
+  median iters : 20.0
+  IQR (Q1–Q3)  : 19.0 – 21.0
+  success rate : 100.0%
+------------------------------------------------------------
+finite_diff-balance:
+  mean iters   : 19.0
+  median iters : 19.0
+  IQR (Q1–Q3)  : 18.0 – 20.0
+  success rate : 100.0%
+------------------------------------------------------------
+finite_diff-sum:
+  mean iters   : 30.7
+  median iters : 29.0
+  IQR (Q1–Q3)  : 28.0 – 32.0
+  success rate : 100.0%
+------------------------------------------------------------
