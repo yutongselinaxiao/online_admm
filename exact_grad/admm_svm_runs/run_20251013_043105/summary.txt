@@ -1,0 +1,7 @@
+n=30, d=40, seed=42, sep=2.0, flip_y=0.05
+=== Iterations to convergence & finals ===
+offline       iters=1500  acc=1.000  ||r||=1.67e-06<= 7.75e-03  ||s||=6.41e-03<= 7.36e-04  rho=10  obj=0.456524
+exact         iters=  20  acc=1.000  ||r||=7.35e-03<= 7.75e-03  ||s||=6.52e-03<= 1.05e-02  rho=0.0969  obj=0.468916
+analytic      iters=  19  acc=1.000  ||r||=6.65e-03<= 7.74e-03  ||s||=1.04e-02<= 1.12e-02  rho=0.0913  obj=0.466790
+finite_diff   iters=  20  acc=1.000  ||r||=7.74e-03<= 7.75e-03  ||s||=6.49e-03<= 1.06e-02  rho=0.096  obj=0.468082
+blend         iters=  20  acc=1.000  ||r||=6.93e-03<= 7.75e-03  ||s||=6.23e-03<= 1.06e-02  rho=0.0959  obj=0.467803

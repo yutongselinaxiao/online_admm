@@ -1,0 +1,9 @@
+n=300, d=40, seed=42, sep=2.0, flip_y=0.05
+=== Iterations to convergence & finals ===
+offline_0.1   iters= 234  acc=0.887  ||r||=2.24e-02<= 5.52e-02  ||s||=2.35e-02<= 2.43e-02  rho=0.1  obj=82.323143
+offline_1.0   iters=1439  acc=0.887  ||r||=3.46e-04<= 5.53e-02  ||s||=2.91e-03<= 3.02e-03  rho=1  obj=82.274147
+offline_10.0  iters=1500  acc=0.880  ||r||=8.67e-04<= 5.42e-02  ||s||=6.30e-01<= 9.22e-04  rho=10  obj=82.308372
+exact         iters= 214  acc=0.887  ||r||=3.66e-02<= 5.54e-02  ||s||=2.52e-02<= 2.59e-02  rho=0.0947  obj=82.342720
+analytic      iters= 970  acc=0.887  ||r||=5.29e-02<= 5.53e-02  ||s||=6.10e-02<= 6.41e-02  rho=0.0375  obj=82.397980
+finite_diff   iters= 222  acc=0.887  ||r||=3.91e-02<= 5.55e-02  ||s||=2.55e-02<= 2.65e-02  rho=0.0922  obj=82.353340
+blend         iters= 196  acc=0.890  ||r||=4.62e-02<= 5.55e-02  ||s||=4.54e-02<= 4.62e-02  rho=0.0531  obj=82.350288

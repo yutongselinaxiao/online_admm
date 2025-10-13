@@ -1,0 +1,251 @@
+
+
+=== ADMM-SVM on sklearn breast cancer (grid) ===
+
+--- Fit/plot _bc_fit_on1_analytic_lossbalance ---
+
+Training accuracy: 0.9882629107981221
+Final rho: 0.022850012841410635
+Iterations: 72
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([54, 89], dtype=int64))
+score_test min/max/median: -29.565303243934636, 7.7076321553232985, 1.5526953591835795
+=== Test metrics ===
+Accuracy : 0.9790
+Precision: 0.9888   Recall: 0.9778   F1: 0.9832
+ROC-AUC  : 0.9962   PR-AUC(AP): 0.9977
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[88  2]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9630    0.9811    0.9720        53
+           1     0.9888    0.9778    0.9832        90
+
+    accuracy                         0.9790       143
+   macro avg     0.9759    0.9795    0.9776       143
+weighted avg     0.9792    0.9790    0.9791       143
+
+
+--- Fit/plot _bc_fit_on1_analytic_losssum ---
+
+Training accuracy: 0.9882629107981221
+Final rho: 0.03862219444783526
+Iterations: 83
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([53, 90], dtype=int64))
+score_test min/max/median: -31.83132341247789, 8.17731690594263, 1.737120692888761
+=== Test metrics ===
+Accuracy : 0.9860
+Precision: 0.9889   Recall: 0.9889   F1: 0.9889
+ROC-AUC  : 0.9971   PR-AUC(AP): 0.9982
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[89  1]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9811    0.9811    0.9811        53
+           1     0.9889    0.9889    0.9889        90
+
+    accuracy                         0.9860       143
+   macro avg     0.9850    0.9850    0.9850       143
+weighted avg     0.9860    0.9860    0.9860       143
+
+
+--- Fit/plot _bc_fit_on1_finite_diff_lossbalance ---
+
+Training accuracy: 0.9906103286384976
+Final rho: 0.06120789911254957
+Iterations: 38
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([55, 88], dtype=int64))
+score_test min/max/median: -42.94220555919677, 10.781882399898548, 2.1384386872301095
+=== Test metrics ===
+Accuracy : 0.9720
+Precision: 0.9886   Recall: 0.9667   F1: 0.9775
+ROC-AUC  : 0.9975   PR-AUC(AP): 0.9985
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[87  3]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9455    0.9811    0.9630        53
+           1     0.9886    0.9667    0.9775        90
+
+    accuracy                         0.9720       143
+   macro avg     0.9670    0.9739    0.9702       143
+weighted avg     0.9726    0.9720    0.9721       143
+
+
+--- Fit/plot _bc_fit_on1_finite_diff_losssum ---
+
+Training accuracy: 0.9882629107981221
+Final rho: 2.4086166932241984
+Iterations: 3000
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([53, 90], dtype=int64))
+score_test min/max/median: -35.90443754715878, 9.417269845357632, 1.9195783867658691
+=== Test metrics ===
+Accuracy : 0.9860
+Precision: 0.9889   Recall: 0.9889   F1: 0.9889
+ROC-AUC  : 0.9969   PR-AUC(AP): 0.9981
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[89  1]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9811    0.9811    0.9811        53
+           1     0.9889    0.9889    0.9889        90
+
+    accuracy                         0.9860       143
+   macro avg     0.9850    0.9850    0.9850       143
+weighted avg     0.9860    0.9860    0.9860       143
+
+
+--- CV for online=True mode=analytic loss=balance ---
+CV summary (rows as returned):
+{'C': 0.3, 'acc': 0.9806551777674274, 'roc': 0.9949267092650651, 'f1': 0.9846136031974024}
+{'C': 0.1, 'acc': 0.9771619313771154, 'roc': 0.9947985068030925, 'f1': 0.981970382544015}
+{'C': 1.0, 'acc': 0.9771464058376027, 'roc': 0.9938117941065862, 'f1': 0.9818362329770987}
+{'C': 3.0, 'acc': 0.9666200900481291, 'roc': 0.9935547826147237, 'f1': 0.9734243844511171}
+{'C': 10.0, 'acc': 0.9630957925787922, 'roc': 0.9930288015777698, 'f1': 0.9707021441268017}
+
+--- CV for online=True mode=analytic loss=sum ---
+CV summary (rows as returned):
+{'C': 0.1, 'acc': 0.9789163173420278, 'roc': 0.9950574246512668, 'f1': 0.9834071641532105}
+{'C': 0.3, 'acc': 0.982425089271852, 'roc': 0.9950028552018397, 'f1': 0.986052020937888}
+{'C': 1.0, 'acc': 0.9718987734823784, 'roc': 0.9939437659549026, 'f1': 0.977563008196811}
+{'C': 3.0, 'acc': 0.9666200900481291, 'roc': 0.9934265801527511, 'f1': 0.9734243844511171}
+{'C': 10.0, 'acc': 0.9613569321533924, 'roc': 0.9913813414509451, 'f1': 0.9692659620223546}
+
+--- CV for online=True mode=finite_diff loss=balance ---
+CV summary (rows as returned):
+{'C': 0.1, 'acc': 0.9771619313771154, 'roc': 0.995323837945849, 'f1': 0.9820087024610717}
+{'C': 0.3, 'acc': 0.9789163173420278, 'roc': 0.9950596126283975, 'f1': 0.9833888059687258}
+{'C': 3.0, 'acc': 0.9666200900481291, 'roc': 0.99382024273115, 'f1': 0.9734243844511171}
+{'C': 1.0, 'acc': 0.9736376339077782, 'roc': 0.9935491501983476, 'f1': 0.9791160659347777}
+{'C': 10.0, 'acc': 0.9613569321533924, 'roc': 0.991449970278172, 'f1': 0.9691497858103213}
+
+--- CV for online=True mode=finite_diff loss=sum ---
+CV summary (rows as returned):
+{'C': 0.1, 'acc': 0.9771619313771154, 'roc': 0.9944628364502259, 'f1': 0.9820653864478455}
+{'C': 0.3, 'acc': 0.9754075454122031, 'roc': 0.9942663084449851, 'f1': 0.9807236303094211}
+{'C': 3.0, 'acc': 0.9683744760130415, 'roc': 0.994084164764643, 'f1': 0.9748618358885686}
+{'C': 1.0, 'acc': 0.9789163173420276, 'roc': 0.9938114908226273, 'f1': 0.9832746507175841}
+{'C': 10.0, 'acc': 0.9631113181183046, 'roc': 0.9921718294261694, 'f1': 0.9706074830426665}
+
+--- Offline runs with rho0=0.01 ---
+
+Training accuracy: 0.9906103286384976
+Final rho: 0.01
+Iterations: 151
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([53, 90], dtype=int64))
+score_test min/max/median: -36.801885927886616, 9.316193049658798, 1.7541341322664787
+=== Test metrics ===
+Accuracy : 0.9860
+Precision: 0.9889   Recall: 0.9889   F1: 0.9889
+ROC-AUC  : 0.9971   PR-AUC(AP): 0.9982
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[89  1]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9811    0.9811    0.9811        53
+           1     0.9889    0.9889    0.9889        90
+
+    accuracy                         0.9860       143
+   macro avg     0.9850    0.9850    0.9850       143
+weighted avg     0.9860    0.9860    0.9860       143
+
+CV summary offline (rho0=0.01):
+{'C': 0.1, 'acc': 0.9754075454122031, 'roc': 0.995122002471331, 'f1': 0.9806482867785021}
+{'C': 0.3, 'acc': 0.9771619313771154, 'roc': 0.994530230478478, 'f1': 0.9820468993430616}
+{'C': 1.0, 'acc': 0.9771464058376027, 'roc': 0.9944082670007989, 'f1': 0.9818362329770987}
+{'C': 3.0, 'acc': 0.9683744760130415, 'roc': 0.9942794363077689, 'f1': 0.9748618358885686}
+{'C': 10.0, 'acc': 0.9630957925787922, 'roc': 0.9917013926799383, 'f1': 0.9706620714155292}
+
+--- Offline runs with rho0=0.1 ---
+
+Training accuracy: 0.9906103286384976
+Final rho: 0.1
+Iterations: 213
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([53, 90], dtype=int64))
+score_test min/max/median: -39.040256063833404, 10.155850352209109, 2.1055576578545896
+=== Test metrics ===
+Accuracy : 0.9860
+Precision: 0.9889   Recall: 0.9889   F1: 0.9889
+ROC-AUC  : 0.9973   PR-AUC(AP): 0.9983
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[89  1]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9811    0.9811    0.9811        53
+           1     0.9889    0.9889    0.9889        90
+
+    accuracy                         0.9860       143
+   macro avg     0.9850    0.9850    0.9850       143
+weighted avg     0.9860    0.9860    0.9860       143
+
+CV summary offline (rho0=0.1):
+{'C': 0.3, 'acc': 0.9806707033069397, 'roc': 0.9945929236053704, 'f1': 0.9847303269890375}
+{'C': 0.1, 'acc': 0.9771619313771154, 'roc': 0.9944631397341844, 'f1': 0.9820087024610717}
+{'C': 3.0, 'acc': 0.9701288619779538, 'roc': 0.9941496740997232, 'f1': 0.9762998345096658}
+{'C': 1.0, 'acc': 0.9754075454122031, 'roc': 0.9938751371276757, 'f1': 0.9804191728621063}
+{'C': 10.0, 'acc': 0.9666200900481291, 'roc': 0.9918417698265388, 'f1': 0.973502631712463}
+
+--- Offline runs with rho0=1.0 ---
+
+Training accuracy: 0.9906103286384976
+Final rho: 1.0
+Iterations: 3000
+y_test class counts: (array([-1,  1]), array([53, 90], dtype=int64))
+yhat_test class counts: (array([-1.,  1.]), array([53, 90], dtype=int64))
+score_test min/max/median: -38.76977907388217, 10.072305113065116, 2.103709057502767
+=== Test metrics ===
+Accuracy : 0.9860
+Precision: 0.9889   Recall: 0.9889   F1: 0.9889
+ROC-AUC  : 0.9973   PR-AUC(AP): 0.9983
+
+Confusion matrix (rows=true [ +1, -1 ], cols=predicted [ +1, -1 ])
+[[89  1]
+ [ 1 52]]
+
+Classification report:
+              precision    recall  f1-score   support
+
+          -1     0.9811    0.9811    0.9811        53
+           1     0.9889    0.9889    0.9889        90
+
+    accuracy                         0.9860       143
+   macro avg     0.9850    0.9850    0.9850       143
+weighted avg     0.9860    0.9860    0.9860       143
+
+CV summary offline (rho0=1.0):
+{'C': 0.1, 'acc': 0.9771619313771154, 'roc': 0.9945299055313793, 'f1': 0.9820087024610717}
+{'C': 0.3, 'acc': 0.9771619313771154, 'roc': 0.9943963956001296, 'f1': 0.9820468993430616}
+{'C': 3.0, 'acc': 0.9683744760130415, 'roc': 0.9941493708157644, 'f1': 0.9748618358885686}
+{'C': 1.0, 'acc': 0.9789163173420276, 'roc': 0.9940732248789896, 'f1': 0.9832746507175841}
+{'C': 10.0, 'acc': 0.9631113181183046, 'roc': 0.9921063200910891, 'f1': 0.9706074830426665}
+
+All experiments completed.

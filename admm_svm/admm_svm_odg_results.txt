@@ -1,0 +1,3 @@
+=== ADMM-SVM on synthetic data (grid) ===
+
+--- _syn_seed0_on1_analytic_sum_rho0.01_a0.1_C1.0 ---

@@ -1,0 +1,42 @@
+=== l2 | bal | online=True | type=exact_grad | param=nu ===
+final obj_fg: 0.04842124506831169
+final rho:    0.10325200110673904
+iters:        17
+last ||r||, ||s||: 0.001483715488575399, 0.00013976465561427176
+
+=== l2 | sum | online=True | type=exact_grad | param=nu ===
+final obj_fg: 0.048424191772937775
+final rho:    0.24702109396457672
+iters:        28
+last ||r||, ||s||: 0.0006611385615542531, 0.0006880505243316293
+
+=== l2 | lyap | online=True | type=exact_grad | param=nu ===
+final obj_fg: 0.0484253466129303
+final rho:    0.3634522557258606
+iters:        39
+last ||r||, ||s||: 0.00019846190116368234, 0.0006785619771108031
+
+=== l2 | bal | online=True | type=finite_diff | param=nu ===
+final obj_fg: 0.04842124879360199
+final rho:    0.10324958711862564
+iters:        17
+last ||r||, ||s||: 0.0014837716007605195, 0.00013972508895676583
+
+=== l2 | sum | online=True | type=finite_diff | param=nu ===
+final obj_fg: 0.048424191772937775
+final rho:    0.24701537191867828
+iters:        28
+last ||r||, ||s||: 0.0006607294781133533, 0.0006879311986267567
+
+=== l2 | bal | online=False | type=exact_grad | param=rho ===
+final obj_fg: 0.048425864428281784
+final rho:    1.0
+iters:        67
+last ||r||, ||s||: 2.290145494043827e-05, 0.000681426259689033
+
+=== l2 | lyap | online=True | type=finite_diff | param=nu ===
+final obj_fg: 0.04842534288764
+final rho:    0.3633553981781006
+iters:        39
+last ||r||, ||s||: 0.00019843087648041546, 0.0006781443953514099
+
