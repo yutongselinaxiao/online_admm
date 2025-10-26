@@ -233,15 +233,15 @@ if __name__ == "__main__":
 
     # ---- SVM suite ----
     # Note: lyap is automatically skipped for SVM in run_suite_for_problem
-    # print("Running SVM suite...")
-    # svm_results = run_suite_for_problem(
-    #     problem_name="svm",
-    #     backend_factory=lambda X, y, C=1.0: SVMBackend(X, y, C=C),
-    #     data_gen=gen_svm_data,
-    #     methods=METHODS,
-    #     num_trials=1,
-    #     dims={"n": 200, "d": 30, "sep_noise": 0.1},
-    #     backend_kwargs={"C": 1.0},
-    # )
+    print("Running SVM suite...")
+    svm_results = run_suite_for_problem(
+        problem_name="svm",
+        backend_factory=lambda X, y, C=1.0: SVMBackend(X, y, C=C),
+        data_gen=gen_svm_data,
+        methods=METHODS,
+        num_trials=1,
+        dims={"n": 200, "d": 30, "sep_noise": 0.1},
+        backend_kwargs={"C": 1.0},
+    )
 
     print(f"Plots written under: {PLOTS_DIR}")

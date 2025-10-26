@@ -170,32 +170,6 @@ def aggregate_final_metrics(
     return finals_c, finals_o
 
 
-def plot_boxplot_metric(
-    data: Dict[Tuple[str, bool, str, str], List[float]],
-    title: str,
-    ylabel: str,
-    outpath: str,
-    order_keys: List[Tuple[str, bool, str, str]] = None
-):
-    """
-    Boxplot of scalar-per-trial metric across methods.
-    """
-    ensure_dir(os.path.dirname(outpath) or ".")
-    if order_keys is None:
-        order_keys = sorted(data.keys())
-    labels = [method_label(k) for k in order_keys]
-    series = [data[k] for k in order_keys]
-
-    plt.figure(figsize=(12, 5))
-    plt.boxplot(series, labels=labels, showfliers=False)
-    plt.ylabel(ylabel)
-    plt.title(title)
-    plt.xticks(rotation=25, ha='right')
-    plt.tight_layout()
-    plt.savefig(outpath, dpi=160, bbox_inches='tight')
-    plt.close()
-
-
 def plot_rho_trajectories_all(
     rho_hist: Dict[Tuple[str, bool, str, str], List[np.ndarray]],
     title: str,

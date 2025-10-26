@@ -69,6 +69,19 @@ def pad_to_same_length(list_of_arrays, fill=np.nan):
 # ====================== Online rho tuner ======================
 
 
+def compute_loss_from_norms(r_norm, s_norm, loss_type, w_r, w_s, clip_res):
+    r = float(np.clip(r_norm, clip_res[0], clip_res[1]))
+    s = float(np.clip(s_norm, clip_res[0], clip_res[1]))
+    if loss_type == "balance":
+        # log-ratio imbalance
+        return float((np.log(s) - np.log(r))**2)
+    elif loss_type == "sum":
+        # log of weighted sum of squares
+        return float(np.log(w_s * (s**2) + w_r * (r**2) + 1e-12))
+    else:
+        raise ValueError("loss_type must be 'balance' or 'sum'")
+
+
 def _compute_loss_from_norms(r_norm, s_norm, loss_type, w_r, w_s, clip_res):
     r = float(np.clip(r_norm, clip_res[0], clip_res[1]))
     s = float(np.clip(s_norm, clip_res[0], clip_res[1]))
@@ -144,6 +157,7 @@ def online_update_rho(
             g_an = 2.0 * (w_s*s2 - w_r*r2) / (w_s*s2 + w_r*r2 + 1e-12)
             g_val = np.sign(g_an) * min(abs(g_val), 2.0)
 
+        # print(f"FD grad: {g_val}")
         # Gradient step in log-rho with projection
         ulog_new = float(np.clip(ulog - alpha * g_val, np.log(lo), np.log(hi)))
         rho_new = float(np.exp(ulog_new))
@@ -246,6 +260,20 @@ def online_update_rho(
 #     return dict(x=x, y=y, lam=lam,
 #                 obj=np.array(objs), r=np.array(Rs), s=np.array(Ss), rho=np.array(Rhos), iters=iters)
 
+def one_step(x_in, y_in, lam_in, rho_in, A=None, b=None, abs_tol=1e-6, rel_tol=1e-4, radius=1.0):
+    n = A.shape[1]
+    y_prev = y_in.copy()
+    x_n = x_update(A, b, y_in, rho_in, lam_in)
+    y_n = y_update(x_n, rho_in, lam_in, radius=radius)
+    lam_n = lambda_update(x_n, y_n, rho_in, lam_in)
+    r_n, s_n = compute_residuals(x_n, y_n, rho_in, y_prev)
+    obj_n = objective(A, b, x_n)
+    # Boyd-style thresholds (approx; for FD rollout only)
+    eps_pri = np.sqrt(n)*abs_tol + rel_tol * \
+        max(np.linalg.norm(x_n), np.linalg.norm(y_n), 1.0)
+    eps_dua = np.sqrt(n)*abs_tol + rel_tol*np.linalg.norm(lam_n)
+    return x_n, y_n, lam_n, r_n, s_n, obj_n, eps_pri, eps_dua
+
 
 def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
              x0=None, y0=None, lam0=None, online=True,
@@ -262,6 +290,8 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
 
     objs, Rs, Ss, Rhos = [], [], [], []
     Gs, Ls, Ltrials = [], [], []
+    eps_pri_hist = []
+    eps_dua_hist = []
 
     def one_step(x_in, y_in, lam_in, rho_in):
         y_prev = y_in.copy()
@@ -296,6 +326,8 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
         eps_pri = np.sqrt(n)*abs_tol + rel_tol * \
             max(np.linalg.norm(x), np.linalg.norm(y), 1.0)
         eps_dua = np.sqrt(n)*abs_tol + rel_tol*np.linalg.norm(lam)
+        eps_pri_hist.append(eps_pri)
+        eps_dua_hist.append(eps_dua)
         if r <= eps_pri and s <= eps_dua:
             break
 
@@ -317,7 +349,9 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
 
     return dict(x=x, y=y, lam=lam,
                 obj=np.array(objs), r=np.array(Rs), s=np.array(Ss),
-                rho=np.array(Rhos), g=np.array(Gs), L=np.array(Ls), L_trial=np.array(Ltrials), iters=iters)
+                rho=np.array(Rhos), g=np.array(Gs), L=np.array(Ls), L_trial=np.array(Ltrials), iters=iters,
+                eps_pri_hist=np.array(eps_pri_hist), eps_dua_hist=np.array(eps_dua_hist)
+                )
 
 # ====================== Experiment harness: compare online vs offline ======================
 

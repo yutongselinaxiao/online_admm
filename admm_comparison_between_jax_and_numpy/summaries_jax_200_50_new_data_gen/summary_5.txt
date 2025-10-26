@@ -1,0 +1,60 @@
+=== Summary for loss_type=bal, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.16449897359907356
+final rho: 0.30732487051537694
+iters: 13
+last ||r||, ||s||: 0.0008266593348217358, 0.0006717361768888385
+
+=== Summary for loss_type=bal, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.1684569705946122
+final rho: 0.09843258416583353
+iters: 29
+last ||r||, ||s||: 0.00013977902454612303, 0.00036989150895823527
+
+=== Summary for loss_type=sum, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.1645119481069404
+final rho: 0.7188267281209823
+iters: 44
+last ||r||, ||s||: 6.289232681935076e-05, 0.0007179661047973228
+
+=== Summary for loss_type=sum, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.16846572679525335
+final rho: 0.7165502374148849
+iters: 331
+last ||r||, ||s||: 9.768881850905474e-06, 0.0007062770742266348
+
+=== Summary for loss_type=bal, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.16449897359461782
+final rho: 0.3073248779427841
+iters: 13
+last ||r||, ||s||: 0.0008266593172968437, 0.000671735665011078
+
+=== Summary for loss_type=bal, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.1684569705950203
+final rho: 0.09843249163154119
+iters: 29
+last ||r||, ||s||: 0.0001397789864924663, 0.0003698915434300035
+
+=== Summary for loss_type=sum, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.16451194810667652
+final rho: 0.7188267307221876
+iters: 44
+last ||r||, ||s||: 6.289232310987591e-05, 0.0007179660704685864
+
+=== Summary for loss_type=sum, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.16846572678742028
+final rho: 0.7165493988470049
+iters: 331
+last ||r||, ||s||: 9.76916062619556e-06, 0.0007062768549727479
+
+=== Summary for loss_type=bal, online=False, online_type=exact_grad, param=rho ===
+final obj: 0.16451209406692185
+final rho: 1.0
+iters: 54
+last ||r||, ||s||: 3.0605427736422795e-05, 0.0006783451693358494
+
+=== Summary for loss_type=bal, online=False, online_type=exact_grad, param=rho ===
+final obj: 0.16846576161256704
+final rho: 1.0
+iters: 489
+last ||r||, ||s||: 1.1630183818130663e-05, 0.0007074285484025233
+

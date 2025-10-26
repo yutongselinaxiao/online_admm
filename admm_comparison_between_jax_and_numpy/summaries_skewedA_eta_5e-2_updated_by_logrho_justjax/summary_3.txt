@@ -1,0 +1,72 @@
+=== Summary for loss_type=bal, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.025611139400267487
+final rho: 0.46497989692786035
+iters: 13
+last ||r||, ||s||: 0.00016444432099890153, 0.0006147116442889206
+
+=== Summary for loss_type=bal, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.04568047640616854
+final rho: 0.5055531446001429
+iters: 16
+last ||r||, ||s||: 0.001071125067032252, 0.0006864782842345254
+
+=== Summary for loss_type=sum, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.025613244897267476
+final rho: 0.6944312576582481
+iters: 28
+last ||r||, ||s||: 9.941601903300758e-05, 0.0006496157218164655
+
+=== Summary for loss_type=sum, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.04559749050007082
+final rho: 0.714168625073916
+iters: 16
+last ||r||, ||s||: 0.00011397078529559314, 0.0006680832424287967
+
+=== Summary for loss_type=lyap, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.025612179423240455
+final rho: 0.4857657523737013
+iters: 25
+last ||r||, ||s||: 0.0002179120910786199, 0.0006964036697101343
+
+=== Summary for loss_type=lyap, online=True, online_type=exact_grad, param=nu ===
+final obj: 0.045562209070192455
+final rho: 0.5936778447074201
+iters: 15
+last ||r||, ||s||: 0.0005660606076126718, 0.0007603096574044342
+
+=== Summary for loss_type=sum, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.02561324489732795
+final rho: 0.6944312710605243
+iters: 28
+last ||r||, ||s||: 9.941601589647214e-05, 0.0006496157255090125
+
+=== Summary for loss_type=sum, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.04559749049786572
+final rho: 0.7141686216514394
+iters: 16
+last ||r||, ||s||: 0.00011397080232733151, 0.0006680832269194513
+
+=== Summary for loss_type=lyap, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.025612179422543346
+final rho: 0.48576571079614517
+iters: 25
+last ||r||, ||s||: 0.0002179120844963241, 0.0006964035566781556
+
+=== Summary for loss_type=lyap, online=True, online_type=finite_diff, param=nu ===
+final obj: 0.04556220906480376
+final rho: 0.5936778048039699
+iters: 15
+last ||r||, ||s||: 0.0005660606736625231, 0.0007603095659778715
+
+=== Summary for loss_type=bal, online=False, online_type=exact_grad, param=rho ===
+final obj: 0.025613908569837737
+final rho: 1.0
+iters: 36
+last ||r||, ||s||: 4.796430690064785e-05, 0.0006587360551186267
+
+=== Summary for loss_type=bal, online=False, online_type=exact_grad, param=rho ===
+final obj: 0.04559454472344761
+final rho: 1.0
+iters: 20
+last ||r||, ||s||: 0.0001211160732267449, 0.000714767066709651
+

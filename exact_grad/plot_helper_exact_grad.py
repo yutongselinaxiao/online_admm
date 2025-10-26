@@ -12,11 +12,9 @@ def ensure_dir(path: str):
 
 
 def method_label(k: Tuple[str, bool, str, str]) -> str:
-    loss_type, online, online_type, param = k
-    if online:
-        return f"{loss_type} | {online_type} | {param}"
-    else:
-        return f"offline"
+    print(k)
+    (loss_type, online, online_type, param), impl = k
+    return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
 
 
 def align_to_min_length(arrs: List[np.ndarray]) -> np.ndarray:
@@ -36,8 +34,8 @@ def _safe_name(s: str) -> str:
 
 
 def _method_label(k: Tuple[str, bool, str, str]) -> str:
-    loss_type, online, online_type, param = k
-    return f"{loss_type} | {online_type} | {param}" if online else f"offline"
+    (loss_type, online, online_type, param), impl = k
+    return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
 
 
 def plot_cv_obj_twin_per_method(
@@ -49,6 +47,7 @@ def plot_cv_obj_twin_per_method(
     ylog_obj: bool = False,
     show_mean_band: bool = True,
     alpha_runs: float = 0.25,
+    num_trials: int = 1
 ):
     os.makedirs(outdir, exist_ok=True)
 
@@ -116,7 +115,7 @@ def plot_cv_obj_twin_per_method(
 
         fig.tight_layout()
         outpath = os.path.join(
-            outdir, f"{_safe_name(_method_label(k))}_cv_obj_twin.png")
+            outdir, f"{_safe_name(_method_label(k))}_cv_obj_twin_num_trials_{num_trials}.png")
         fig.savefig(outpath, dpi=160, bbox_inches='tight')
         plt.close(fig)
 
@@ -134,7 +133,22 @@ def plot_iters_boxplot(
     labels = [method_label(k) for k in order_keys]
     series = [iters_dict[k] for k in order_keys]
     plt.figure(figsize=(12, 5))
-    plt.boxplot(series, tick_labels=labels, showfliers=False)
+    bp = plt.boxplot(series, labels=labels, showfliers=False)
+
+    # Annotate median values
+    for i, s in enumerate(series, start=1):
+        median_val = np.median(s)
+        # get upper whisker y from boxplot artist (each box has 2 whiskers)
+        upper_whisker = np.max(bp['whiskers'][2*(i-1)+1].get_ydata())
+        y_min, y_max = plt.ylim()
+        offset = 0.02 * (y_max - y_min)
+        plt.text(
+            i, upper_whisker + offset,
+            f'{median_val:.3g}',
+            ha='center', va='bottom',
+            fontsize=9, fontweight='bold', color='black'
+        )
+
     plt.ylabel("Iterations to finish")
     plt.title("Iterations to convergence across trials")
     plt.xticks(rotation=25, ha='right')
@@ -165,32 +179,6 @@ def aggregate_final_metrics(
         finals_o[k] = [float(np.asarray(run)[-1])
                        for run in runs if len(run) > 0]
     return finals_c, finals_o
-
-
-def plot_boxplot_metric(
-    data: Dict[Tuple[str, bool, str, str], List[float]],
-    title: str,
-    ylabel: str,
-    outpath: str,
-    order_keys: List[Tuple[str, bool, str, str]] = None
-):
-    """
-    Boxplot of scalar-per-trial metric across methods.
-    """
-    ensure_dir(os.path.dirname(outpath) or ".")
-    if order_keys is None:
-        order_keys = sorted(data.keys())
-    labels = [method_label(k) for k in order_keys]
-    series = [data[k] for k in order_keys]
-
-    plt.figure(figsize=(12, 5))
-    plt.boxplot(series, labels=labels, showfliers=False)
-    plt.ylabel(ylabel)
-    plt.title(title)
-    plt.xticks(rotation=25, ha='right')
-    plt.tight_layout()
-    plt.savefig(outpath, dpi=160, bbox_inches='tight')
-    plt.close()
 
 
 def plot_rho_trajectories_all(
@@ -341,3 +329,267 @@ def plot_loss_or_obj_vs_iter(log, label, title: str = "Objective vs Iterations",
     plt.grid(True)
     plt.tight_layout()
     plt.savefig(f"{outdir}/{title.replace(' ', '_')}.png", bbox_inches='tight')
+
+
+def plot_objective_by_method(obj,
+                             backends=("jax", "numpy"),
+                             outdir="plots_objective",
+                             require_all_backends=True,
+                             show_trials=True,
+                             show_mean=True,
+                             with_std=True,
+                             y_log=False,
+                             dpi=160,):
+    """
+    obj[(method, backend)] -> list of trials, each trial is a 1D list/array of objective values per iter.
+    Creates one figure per method with JAX and NumPy curves on the same axes.
+    """
+    os.makedirs(outdir, exist_ok=True)
+
+    def _method_sort_key(m):
+        # m = (loss_type, online, online_type, param)
+        return (m[0], m[1], m[2], m[3])
+
+    def _label_for_method(m):
+        loss, online, online_type, param = m
+        return f"{loss} | {'online' if online else 'offline'} | {online_type} | {param}"
+
+    pure_methods = sorted({k[0] for k in obj.keys()}, key=_method_sort_key)
+    print(pure_methods)
+
+    backend_style = {
+        backends[0]:   {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[0]},
+        backends[1]: {"linestyle": "--", "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[1]},
+    }
+
+    saved = []
+    for m in pure_methods:
+        # Which requested backends have non-empty data?
+        avail = [b for b in backends if (m, b) in obj and len(obj[(m, b)]) > 0]
+        if require_all_backends and len(avail) != len(backends):
+            continue
+        if not require_all_backends and not avail:
+            continue
+
+        plt.figure(figsize=(9.5, 4.8))
+        title = f"Objective vs iteration — {_label_for_method(m)}"
+        plt.title(title)
+        plt.xlabel("Iteration")
+        plt.ylabel("Objective")
+        if y_log:
+            plt.yscale("log")
+
+        for be in avail:
+            trials = obj[(m, be)]
+            # normalize each trial to a 1D float array
+            trials = [np.asarray(t, dtype=float).ravel()
+                      for t in trials if len(t) > 0]
+            if not trials:
+                continue
+
+            max_len = max(len(t) for t in trials)
+            T = len(trials)
+            pad = np.full((T, max_len), np.nan, dtype=float)
+            for i, t in enumerate(trials):
+                pad[i, :len(t)] = t
+
+            style = backend_style.get(be, {})
+            # plot individual trials
+            if show_trials:
+                for i in range(T):
+                    plt.plot(
+                        pad[i, :],
+                        linestyle=style.get("linestyle", "-"),
+                        alpha=style.get("alpha_trials", 0.20),
+                        label=None,
+                    )
+
+            # plot mean and std band
+            if show_mean:
+                mean = np.nanmean(pad, axis=0)
+                (line,) = plt.plot(
+                    mean,
+                    linestyle=style.get("linestyle", "-"),
+                    linewidth=style.get("lw_mean", 2.0),
+                    label=style.get("label", be) + " (mean)",
+                )
+                if with_std and T >= 2:
+                    std = np.nanstd(pad, axis=0)
+                    x = np.arange(max_len)
+                    color = line.get_color()
+                    plt.fill_between(x, mean - std, mean + std,
+                                     alpha=0.15, linewidth=0, color=color)
+
+        plt.legend(loc="upper left", bbox_to_anchor=(
+            1.02, 1.0), borderaxespad=0.0)
+        plt.tight_layout()
+
+        fname = _safe_name(f"obj_{_label_for_method(m)}.png")
+        outpath = os.path.join(outdir, fname)
+        plt.savefig(outpath, dpi=dpi)
+        plt.close()
+        saved.append(outpath)
+
+    return saved
+
+
+def _safe_name(s: str) -> str:
+    return re.sub(r'[^A-Za-z0-9._-]+', '_', s).strip('_')
+
+
+def plot_residuals_and_tolerances_by_method(
+    r_dict,
+    s_dict=None,
+    eps_pri_dict=None,
+    eps_dua_dict=None,
+    backends=("jax", "numpy"),
+    outdir="plots_residuals",
+    require_all_backends=True,
+    show_trials=True,
+    show_mean=True,
+    with_std=True,
+    y_log=True,
+    dpi=160,
+):
+    """
+    Plot residual norms (||r|| and optionally ||s||) vs iteration, with optional
+    tolerance overlays (eps_pri, eps_dua), for each *method*.
+
+    Inputs follow the same keying as your obj dict:
+      r_dict[(method, backend)] -> list of 1D arrays (||r|| history per trial)
+      s_dict[(method, backend)] -> list of 1D arrays (||s|| history per trial) [optional]
+      eps_pri_dict[(method, backend)] -> list of 1D arrays (eps_pri per trial) [optional]
+      eps_dua_dict[(method, backend)] -> list of 1D arrays (eps_dua per trial) [optional]
+
+    One PNG per method, with JAX/NumPy overlaid on same axes.
+    """
+
+    def _method_sort_key(m):
+        # m = (loss_type, online, online_type, param)
+        return (m[0], m[1], m[2], m[3])
+
+    def _label_for_method(m):
+        loss, online, online_type, param = m
+        return f"{loss} | {'online' if online else 'offline'} | {online_type} | {param}"
+
+    os.makedirs(outdir, exist_ok=True)
+
+    # Collect unique methods from r_dict (primary driver)
+    pure_methods = sorted({k[0] for k in r_dict.keys()}, key=_method_sort_key)
+
+    # Styles: solid for r, dotted for s; tolerance as thin dashed
+    curve_style = {
+        "r":     {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": "‖r‖"},
+        "s":     {"linestyle": ":",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": "‖s‖"},
+        "eps_p": {"linestyle": "--", "lw_mean": 1.4, "label": "ε_pri (mean)"},
+        "eps_d": {"linestyle": "--", "lw_mean": 1.4, "label": "ε_dua (mean)"},
+    }
+    # color/linestyle separation by backend happens naturally via matplotlib color cycle
+
+    saved = []
+    for m in pure_methods:
+        # Which backends are present for r?
+        avail = [b for b in backends if (
+            m, b) in r_dict and len(r_dict[(m, b)]) > 0]
+        if require_all_backends and len(avail) != len(backends):
+            continue
+        if not require_all_backends and not avail:
+            continue
+
+        plt.figure(figsize=(10.5, 5.2))
+        plt.title(f"Residuals vs iteration — {_label_for_method(m)}")
+        plt.xlabel("Iteration")
+        plt.ylabel("Norm")
+        if y_log:
+            plt.yscale("log")
+
+        legend_handles = []
+
+        for be in avail:
+            # ----- helper to pad trials to same length -----
+            def _pad(trials):
+                if not trials:
+                    return None
+                arrs = [np.asarray(t, dtype=float).ravel()
+                        for t in trials if len(t) > 0]
+                if not arrs:
+                    return None
+                L = max(len(a) for a in arrs)
+                pad = np.full((len(arrs), L), np.nan, dtype=float)
+                for i, a in enumerate(arrs):
+                    pad[i, :len(a)] = a
+                return pad
+
+            # r
+            r_pad = _pad(r_dict.get((m, be), []))
+            # s (optional)
+            s_pad = _pad(s_dict.get((m, be), [])) if s_dict else None
+            # tolerances (optional)
+            ep_pad = _pad(eps_pri_dict.get((m, be), [])
+                          ) if eps_pri_dict else None
+            ed_pad = _pad(eps_dua_dict.get((m, be), [])
+                          ) if eps_dua_dict else None
+
+            # plot r
+            if r_pad is not None:
+                T, L = r_pad.shape
+                if show_trials:
+                    for i in range(T):
+                        plt.plot(r_pad[i, :],
+                                 linestyle=curve_style["r"]["linestyle"],
+                                 alpha=curve_style["r"]["alpha_trials"],
+                                 label=None)
+                if show_mean:
+                    r_mean = np.nanmean(r_pad, axis=0)
+                    (line_r,) = plt.plot(r_mean,
+                                         linestyle=curve_style["r"]["linestyle"],
+                                         linewidth=curve_style["r"]["lw_mean"],
+                                         label=f"{be} {curve_style['r']['label']} (mean)")
+                    if with_std and T >= 2:
+                        r_std = np.nanstd(r_pad, axis=0)
+                        x = np.arange(L)
+                        plt.fill_between(x, r_mean - r_std, r_mean + r_std,
+                                         alpha=0.15, linewidth=0, color=line_r.get_color())
+
+            # plot s (if provided)
+            if s_pad is not None:
+                T, L = s_pad.shape
+                if show_trials:
+                    for i in range(T):
+                        plt.plot(s_pad[i, :],
+                                 linestyle=curve_style["s"]["linestyle"],
+                                 alpha=curve_style["s"]["alpha_trials"],
+                                 label=None)
+                if show_mean:
+                    s_mean = np.nanmean(s_pad, axis=0)
+                    (line_s,) = plt.plot(s_mean,
+                                         linestyle=curve_style["s"]["linestyle"],
+                                         linewidth=curve_style["s"]["lw_mean"],
+                                         label=f"{be} {curve_style['s']['label']} (mean)")
+
+            # plot tolerances (mean only; they are thresholds)
+            if ep_pad is not None:
+                ep_mean = np.nanmean(ep_pad, axis=0)
+                plt.plot(ep_mean,
+                         linestyle=curve_style["eps_p"]["linestyle"],
+                         linewidth=curve_style["eps_p"]["lw_mean"],
+                         label=f"{be} {curve_style['eps_p']['label']}")
+
+            if ed_pad is not None:
+                ed_mean = np.nanmean(ed_pad, axis=0)
+                plt.plot(ed_mean,
+                         linestyle=curve_style["eps_d"]["linestyle"],
+                         linewidth=curve_style["eps_d"]["lw_mean"],
+                         label=f"{be} {curve_style['eps_d']['label']}")
+
+        plt.legend(loc="upper left", bbox_to_anchor=(
+            1.02, 1.0), borderaxespad=0.0)
+        plt.tight_layout()
+
+        outpath = os.path.join(outdir, _safe_name(
+            f"residuals_{_label_for_method(m)}.png"))
+        plt.savefig(outpath, dpi=dpi)
+        plt.close()
+        saved.append(outpath)
+
+    return saved
