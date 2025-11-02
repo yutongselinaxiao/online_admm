@@ -38,6 +38,16 @@ def _method_label(k: Tuple[str, bool, str, str]) -> str:
     return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
 
 
+def _method_sort_key(m):
+    (loss_type, online, online_type, param) = m
+    return (loss_type, online_type, param, online)
+
+
+def _label_for_method(m):
+    loss, online, online_type, param = m
+    return f"{loss} | {'online' if online else 'offline'} | {online_type} | {param}"
+
+
 def plot_cv_obj_twin_per_method(
     constraint_hist: Dict[Tuple[str, bool, str, str], List[np.ndarray]],
     # pass obj_fg here
@@ -331,56 +341,171 @@ def plot_loss_or_obj_vs_iter(log, label, title: str = "Objective vs Iterations",
     plt.savefig(f"{outdir}/{title.replace(' ', '_')}.png", bbox_inches='tight')
 
 
-def plot_objective_by_method(obj,
-                             backends=("jax", "numpy"),
-                             outdir="plots_objective",
-                             require_all_backends=True,
-                             show_trials=True,
-                             show_mean=True,
-                             with_std=True,
-                             y_log=False,
-                             dpi=160,):
+# def plot_objective_by_method(obj,
+#                              backends=("jax", "numpy"),
+#                              outdir="plots_objective",
+#                              require_all_backends=True,
+#                              show_trials=True,
+#                              show_mean=True,
+#                              with_std=True,
+#                              y_log=False,
+#                              dpi=160,):
+#     """
+#     obj[(method, backend)] -> list of trials, each trial is a 1D list/array of objective values per iter.
+#     Creates one figure per method with JAX and NumPy curves on the same axes.
+#     """
+#     os.makedirs(outdir, exist_ok=True)
+
+#     def _method_sort_key(m):
+#         # m = (loss_type, online, online_type, param)
+#         return (m[0], m[1], m[2], m[3])
+
+#     def _label_for_method(m):
+#         loss, online, online_type, param = m
+#         return f"{loss} | {'online' if online else 'offline'} | {online_type} | {param}"
+
+#     pure_methods = sorted({k[0] for k in obj.keys()}, key=_method_sort_key)
+#     print(pure_methods)
+
+#     backend_style = {
+#         backends[0]:   {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[0]},
+#         backends[1]: {"linestyle": "--", "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[1]},
+#     }
+
+#     saved = []
+#     for m in pure_methods:
+#         # Which requested backends have non-empty data?
+#         avail = [b for b in backends if (m, b) in obj and len(obj[(m, b)]) > 0]
+#         if require_all_backends and len(avail) != len(backends):
+#             continue
+#         if not require_all_backends and not avail:
+#             continue
+
+#         plt.figure(figsize=(9.5, 4.8))
+#         title = f"Objective vs iteration — {_label_for_method(m)}"
+#         plt.title(title)
+#         plt.xlabel("Iteration")
+#         plt.ylabel("Objective")
+#         if y_log:
+#             plt.yscale("log")
+
+#         for be in avail:
+#             trials = obj[(m, be)]
+#             # normalize each trial to a 1D float array
+#             trials = [np.asarray(t, dtype=float).ravel()
+#                       for t in trials if len(t) > 0]
+#             if not trials:
+#                 continue
+
+#             max_len = max(len(t) for t in trials)
+#             T = len(trials)
+#             pad = np.full((T, max_len), np.nan, dtype=float)
+#             for i, t in enumerate(trials):
+#                 pad[i, :len(t)] = t
+
+#             style = backend_style.get(be, {})
+#             # plot individual trials
+#             if show_trials:
+#                 for i in range(T):
+#                     plt.plot(
+#                         pad[i, :],
+#                         linestyle=style.get("linestyle", "-"),
+#                         alpha=style.get("alpha_trials", 0.20),
+#                         label=None,
+#                     )
+
+#             # plot mean and std band
+#             if show_mean:
+#                 mean = np.nanmean(pad, axis=0)
+#                 (line,) = plt.plot(
+#                     mean,
+#                     linestyle=style.get("linestyle", "-"),
+#                     linewidth=style.get("lw_mean", 2.0),
+#                     label=style.get("label", be) + " (mean)",
+#                 )
+#                 if with_std and T >= 2:
+#                     std = np.nanstd(pad, axis=0)
+#                     x = np.arange(max_len)
+#                     color = line.get_color()
+#                     plt.fill_between(x, mean - std, mean + std,
+#                                      alpha=0.15, linewidth=0, color=color)
+
+#         plt.legend(loc="upper left", bbox_to_anchor=(
+#             1.02, 1.0), borderaxespad=0.0)
+#         plt.tight_layout()
+
+#         fname = _safe_name(f"obj_{_label_for_method(m)}.png")
+#         outpath = os.path.join(outdir, fname)
+#         plt.savefig(outpath, dpi=dpi)
+#         plt.close()
+#         saved.append(outpath)
+
+#     return saved
+
+def plot_series_by_method(
+    series,
+    *,
+    backends=("jax", "numpy"),
+    outdir="plots",
+    series_name="Series",          # e.g., "Objective" or "Loss"
+    title_prefix=None,             # e.g., "Objective vs iteration" / "Loss vs iteration"
+    y_label=None,                  # e.g., "Objective" / "Loss"
+    require_all_backends=True,
+    show_trials=True,
+    show_mean=True,
+    with_std=True,
+    y_log=False,
+    dpi=160,
+):
     """
-    obj[(method, backend)] -> list of trials, each trial is a 1D list/array of objective values per iter.
-    Creates one figure per method with JAX and NumPy curves on the same axes.
+    Generic plotter for per-iteration series across methods and backends.
+
+    Parameters
+    ----------
+    series : dict
+        {(method_tuple, backend_str) -> list of trials},
+        where each trial is a 1D list/array of values per iteration.
+
+    Returns
+    -------
+    saved : list[str]
+        Paths of saved figures (one per method).
     """
     os.makedirs(outdir, exist_ok=True)
 
-    def _method_sort_key(m):
-        # m = (loss_type, online, online_type, param)
-        return (m[0], m[1], m[2], m[3])
+    if title_prefix is None:
+        title_prefix = f"{series_name} vs iteration"
+    if y_label is None:
+        y_label = series_name
 
-    def _label_for_method(m):
-        loss, online, online_type, param = m
-        return f"{loss} | {'online' if online else 'offline'} | {online_type} | {param}"
-
-    pure_methods = sorted({k[0] for k in obj.keys()}, key=_method_sort_key)
-    print(pure_methods)
+    # Derive the set of "pure" methods (without backend)
+    pure_methods = sorted({k[0] for k in series.keys()}, key=_method_sort_key)
 
     backend_style = {
-        backends[0]:   {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[0]},
+        backends[0]: {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[0]},
         backends[1]: {"linestyle": "--", "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[1]},
     }
 
     saved = []
     for m in pure_methods:
         # Which requested backends have non-empty data?
-        avail = [b for b in backends if (m, b) in obj and len(obj[(m, b)]) > 0]
+        avail = [b for b in backends if (
+            m, b) in series and len(series[(m, b)]) > 0]
         if require_all_backends and len(avail) != len(backends):
             continue
         if not require_all_backends and not avail:
             continue
 
         plt.figure(figsize=(9.5, 4.8))
-        title = f"Objective vs iteration — {_label_for_method(m)}"
+        title = f"{title_prefix} — {_label_for_method(m)}"
         plt.title(title)
         plt.xlabel("Iteration")
-        plt.ylabel("Objective")
+        plt.ylabel(y_label)
         if y_log:
             plt.yscale("log")
 
         for be in avail:
-            trials = obj[(m, be)]
+            trials = series[(m, be)]
             # normalize each trial to a 1D float array
             trials = [np.asarray(t, dtype=float).ravel()
                       for t in trials if len(t) > 0]
@@ -394,6 +519,7 @@ def plot_objective_by_method(obj,
                 pad[i, :len(t)] = t
 
             style = backend_style.get(be, {})
+
             # plot individual trials
             if show_trials:
                 for i in range(T):
@@ -420,11 +546,12 @@ def plot_objective_by_method(obj,
                     plt.fill_between(x, mean - std, mean + std,
                                      alpha=0.15, linewidth=0, color=color)
 
+        # Put legend outside so it doesn't cover curves
         plt.legend(loc="upper left", bbox_to_anchor=(
             1.02, 1.0), borderaxespad=0.0)
         plt.tight_layout()
 
-        fname = _safe_name(f"obj_{_label_for_method(m)}.png")
+        fname = _safe_name(f"{series_name.lower()}_{_label_for_method(m)}.png")
         outpath = os.path.join(outdir, fname)
         plt.savefig(outpath, dpi=dpi)
         plt.close()
@@ -432,9 +559,67 @@ def plot_objective_by_method(obj,
 
     return saved
 
+# --- Thin wrappers for convenience/back-compat ---
 
-def _safe_name(s: str) -> str:
-    return re.sub(r'[^A-Za-z0-9._-]+', '_', s).strip('_')
+
+def plot_objective_by_method(
+    obj,
+    *,
+    backends=("jax", "numpy"),
+    outdir="plots_objective",
+    require_all_backends=True,
+    show_trials=True,
+    show_mean=True,
+    with_std=True,
+    y_log=False,
+    dpi=160,
+):
+    return plot_series_by_method(
+        obj,
+        backends=backends,
+        outdir=outdir,
+        series_name="Objective",
+        title_prefix="Objective vs iteration",
+        y_label="Objective",
+        require_all_backends=require_all_backends,
+        show_trials=show_trials,
+        show_mean=show_mean,
+        with_std=with_std,
+        y_log=y_log,
+        dpi=dpi,
+    )
+
+
+def plot_loss_by_method(
+    loss,
+    *,
+    backends=("jax", "numpy"),
+    outdir="plots_loss",
+    require_all_backends=True,
+    show_trials=True,
+    show_mean=True,
+    with_std=True,
+    y_log=False,
+    dpi=160,
+):
+    return plot_series_by_method(
+        loss,
+        backends=backends,
+        outdir=outdir,
+        series_name="Loss",
+        title_prefix="Loss vs iteration",
+        y_label="Loss",
+        require_all_backends=require_all_backends,
+        show_trials=show_trials,
+        show_mean=show_mean,
+        with_std=with_std,
+        y_log=y_log,
+        dpi=dpi,
+    )
+
+
+# def _safe_name(s: str) -> str:
+#     return re.sub(r'[^A-Za-z0-9._-]+', '_', s).strip('_')
 
 
 def plot_residuals_and_tolerances_by_method(

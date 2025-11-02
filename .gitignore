@@ -1,0 +1,22 @@
+# Ignore all folders starting with "admm_comparison"
+admm_comparison*/
+*/admm_comparison*/
+exact_gradient_results*/
+admm_comparison_between_jax_and_numpy*/
+
+# Optionally ignore any files (not just folders) starting with the same prefix
+admm_comparison*
+*/admm_comparison*
+
+# Usual Python ignores (optional, for completeness)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.tmp
+*.ipynb_checkpoints/
+.env/
+.venv/
+venv/
+.DS_Store

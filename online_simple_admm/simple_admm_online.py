@@ -69,17 +69,17 @@ def pad_to_same_length(list_of_arrays, fill=np.nan):
 # ====================== Online rho tuner ======================
 
 
-def compute_loss_from_norms(r_norm, s_norm, loss_type, w_r, w_s, clip_res):
-    r = float(np.clip(r_norm, clip_res[0], clip_res[1]))
-    s = float(np.clip(s_norm, clip_res[0], clip_res[1]))
-    if loss_type == "balance":
-        # log-ratio imbalance
-        return float((np.log(s) - np.log(r))**2)
-    elif loss_type == "sum":
-        # log of weighted sum of squares
-        return float(np.log(w_s * (s**2) + w_r * (r**2) + 1e-12))
-    else:
-        raise ValueError("loss_type must be 'balance' or 'sum'")
+# def compute_loss_from_norms(r_norm, s_norm, loss_type, w_r, w_s, clip_res):
+#     r = float(np.clip(r_norm, clip_res[0], clip_res[1]))
+#     s = float(np.clip(s_norm, clip_res[0], clip_res[1]))
+#     if loss_type == "balance":
+#         # log-ratio imbalance
+#         return float((np.log(s) - np.log(r))**2)
+#     elif loss_type == "sum":
+#         # log of weighted sum of squares
+#         return float(np.log(w_s * (s**2) + w_r * (r**2) + 1e-12))
+#     else:
+#         raise ValueError("loss_type must be 'balance' or 'sum'")
 
 
 def _compute_loss_from_norms(r_norm, s_norm, loss_type, w_r, w_s, clip_res):
@@ -116,6 +116,9 @@ def online_update_rho(
     rho = float(rho)
 
     if mode == "finite_diff":
+        # print("NP")
+        # print("ulog:", ulog)
+        # print("rho:", rho)
         if step_once_fn is None or state is None:
             raise ValueError(
                 "finite_diff mode requires step_once_fn and state={'x','y'}")
@@ -126,6 +129,10 @@ def online_update_rho(
             for _ in range(steps):
                 (x_t, y_t, lam_t,
                  rN, sN, _obj_t, _eps_pri, _eps_dua) = step_once_fn(x_t, y_t, lam_t, rho0)
+            # print("start at x0:", x0, "y0:", y0, "lam0:", lam0, "rho0:", rho0)
+            # print("steps:", steps)
+            # print("moved to xN:", x_t, "yN:", y_t, "lamN:", lam_t)
+            # print("rollout_L at rho:", rho0, "gives rN:", rN, "sN:", sN)
             return _compute_loss_from_norms(rN, sN, loss_type, w_r, w_s, clip_res)
 
         # Baseline at current rho
@@ -135,19 +142,27 @@ def online_update_rho(
         u_minus = ulog - fd_log_step
         u_plus = ulog + fd_log_step
         use_central = (u_minus >= np.log(lo)) and (u_plus <= np.log(hi))
+        # print("use_central:", use_central, "u_minus:", u_minus,
+        #       "u_plus:", u_plus, "u_lo:", np.log(lo), "u_hi:", np.log(hi))
 
         if use_central:
             rho_m = float(np.exp(u_minus))
             rho_p = float(np.exp(u_plus))
+            # print("rho_m:", rho_m, "rho_p:", rho_p)
             # Keep lam (unscaled dual) unchanged across branches (keeps y unchanged)
             Lm = rollout_L(state["x"], state["y"], lam, rho_m, fd_steps)
             Lp = rollout_L(state["x"], state["y"], lam, rho_p, fd_steps)
+            # print("use centrail, Lm:", Lm, "Lp:", Lp)
             g_val = (Lp - Lm) / (2.0 * fd_log_step)
             L_trial = Lp
         else:
+            # print("did not use central")
             u_plus = float(np.clip(u_plus, np.log(lo), np.log(hi)))
+            # print("u_plus clipped:", u_plus)
             rho_p = float(np.exp(u_plus))
+            # print("rho_p:", rho_p)
             Lp = rollout_L(state["x"], state["y"], lam, rho_p, fd_steps)
+            # print("L0:", L0, "Lp:", Lp)
             g_val = (Lp - L0) / fd_log_step
             L_trial = Lp
 
@@ -178,6 +193,8 @@ def online_update_rho(
             g_val = 2.0 * (num / den)
         else:
             raise ValueError("loss_type must be 'balance' or 'sum'")
+
+        # print(f"Analytic grad: {g_val}")
         ulog_new = float(np.clip(ulog - alpha * g_val, np.log(lo), np.log(hi)))
         rho_new = float(np.exp(ulog_new))
         lam_new = lam.copy()  # keep unscaled dual the same
@@ -308,28 +325,22 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
 
     iters = 0
     for _ in range(max_iter):
-        iters += 1
         y_prev = y.copy()
 
         # Actual ADMM step at current rho
         x = x_update(A, b, y, rho, lam)
         y = y_update(x, rho, lam, radius=radius)
         lam = lambda_update(x, y, rho, lam)
+        # if len(objs) == 0:
+        #     print("x update check:", x, "y update check:",
+        #           y, "lam update check:", lam)
 
         # Record
         r, s = compute_residuals(x, y, rho, y_prev)
         objs.append(objective(A, b, x))
         Rs.append(r)
         Ss.append(s)
-        Rhos.append(rho)
-
-        eps_pri = np.sqrt(n)*abs_tol + rel_tol * \
-            max(np.linalg.norm(x), np.linalg.norm(y), 1.0)
-        eps_dua = np.sqrt(n)*abs_tol + rel_tol*np.linalg.norm(lam)
-        eps_pri_hist.append(eps_pri)
-        eps_dua_hist.append(eps_dua)
-        if r <= eps_pri and s <= eps_dua:
-            break
+        # Rhos.append(rho)
 
         # Online rho update
         if online:
@@ -346,10 +357,19 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
             Gs.append(g_val)
             Ls.append(L0)
             Ltrials.append(Lp)
+        Rhos.append(rho)
+
+        eps_pri = np.sqrt(n)*abs_tol + rel_tol * \
+            max(np.linalg.norm(x), np.linalg.norm(y), 1.0)
+        eps_dua = np.sqrt(n)*abs_tol + rel_tol*np.linalg.norm(lam)
+        eps_pri_hist.append(eps_pri)
+        eps_dua_hist.append(eps_dua)
+        if r <= eps_pri and s <= eps_dua:
+            break
 
     return dict(x=x, y=y, lam=lam,
                 obj=np.array(objs), r=np.array(Rs), s=np.array(Ss),
-                rho=np.array(Rhos), g=np.array(Gs), L=np.array(Ls), L_trial=np.array(Ltrials), iters=iters,
+                rho=np.array(Rhos), g=np.array(Gs), L=np.array(Ls), L_trial=np.array(Ltrials), iters=len(objs),
                 eps_pri_hist=np.array(eps_pri_hist), eps_dua_hist=np.array(eps_dua_hist)
                 )
 
