@@ -11,10 +11,65 @@ def ensure_dir(path: str):
         os.makedirs(path, exist_ok=True)
 
 
-def method_label(k: Tuple[str, bool, str, str]) -> str:
+def method_label(k):
     print(k)
-    (loss_type, online, online_type, param), impl = k
-    return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
+    # (loss_type, online, online_type, param), impl = k
+    # return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
+    if len(k[0]) == 2:
+        (loss_type, online_type), impl = k
+        if impl == "diagonal_scaling":
+            return f"diagonal_scaling"
+        elif impl == "offline":
+            return f"offline"
+        else:
+            return f"{loss_type} | {online_type} | {impl}"
+    else:
+        # (loss_type, online, online_type, param), impl = k
+        # return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
+        (loss_type, online, online_type, param) = k
+        if online_type == "heuristic":
+            return f"{online_type}"
+        elif not online:
+            return f"offline"
+        return f"{loss_type} | {online_type}"
+
+
+def _key_sorter(k):
+    """
+    Produce a sortable string tuple consistent with method_label().
+    Expected key shapes:
+      ( (loss_type, online_type), impl )
+      ( None, impl )
+    """
+    if not isinstance(k, tuple) or len(k) != 2:
+        # fallback for unexpected formats
+        return (str(k), "")
+    meta, impl = k
+
+    impl_str = str(impl) if impl is not None else ""
+    if isinstance(meta, (tuple, list)) and len(meta) == 2:
+        loss_type, online_type = meta
+        loss_str = str(loss_type) if loss_type is not None else ""
+        online_str = str(online_type) if online_type is not None else ""
+        return (impl_str.lower(), loss_str.lower(), online_str.lower())
+    else:
+        return (impl_str.lower(), str(meta).lower())
+
+
+def _key_to_label(k):
+    """
+    Match method_label() output style for legend labels.
+    """
+    meta, impl = k
+    if impl == "diagonal_scaling":
+        return "diagonal_scaling"
+    elif impl == "offline":
+        return "offline"
+    elif isinstance(meta, (tuple, list)) and len(meta) == 2:
+        loss_type, online_type = meta
+        return f"{loss_type} | {online_type} | {impl}"
+    else:
+        return str(impl)
 
 
 def align_to_min_length(arrs: List[np.ndarray]) -> np.ndarray:
@@ -34,8 +89,14 @@ def _safe_name(s: str) -> str:
 
 
 def _method_label(k: Tuple[str, bool, str, str]) -> str:
-    (loss_type, online, online_type, param), impl = k
-    return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
+    # (loss_type, online, online_type, param), impl = k
+    # return f"{loss_type} | {online_type} | {param} | {impl}" if online else f"offline | {impl}"
+    (loss_type, online, online_type, param) = k
+    if online_type == "heuristic":
+        return f"{online_type}"
+    elif not online:
+        return f"offline"
+    return f"{loss_type} | {online_type}"
 
 
 def _method_sort_key(m):
@@ -128,6 +189,113 @@ def plot_cv_obj_twin_per_method(
             outdir, f"{_safe_name(_method_label(k))}_cv_obj_twin_num_trials_{num_trials}.png")
         fig.savefig(outpath, dpi=160, bbox_inches='tight')
         plt.close(fig)
+
+
+def plot_cv_obj_twin_per_method_versatile(
+    constraint_hist: Dict[Tuple[any, any], List[np.ndarray]],
+    obj_hist: Dict[Tuple[any, any], List[np.ndarray]],
+    outdir: str,
+    ylog_cv: bool = True,
+    ylog_obj: bool = False,
+    show_mean_band: bool = True,
+    alpha_runs: float = 0.25,
+    num_trials: int = 1
+):
+    os.makedirs(outdir, exist_ok=True)
+
+    # Fixed colors
+    color_cv = 'tab:blue'
+    color_ob = 'tab:orange'
+
+    def _safe_name_local(s: str) -> str:
+        # Use your own _safe_name if you already have one; otherwise:
+        import re
+        s = s.lower().strip()
+        s = re.sub(r"\s+", "_", s)
+        s = re.sub(r"[^a-z0-9_\-]+", "", s)
+        return s or "plot"
+
+    keys = sorted(list(constraint_hist.keys()), key=_key_sorter)
+
+    for k in keys:
+        cv_runs = constraint_hist.get(k, [])
+        ob_runs = obj_hist.get(k, [])
+        if not cv_runs or not ob_runs:
+            continue
+
+        def _to_1d(arr_like):
+            a = np.asarray(arr_like)
+            if a.ndim == 0:            # scalar -> skip or make length-1
+                return None
+            a = np.ravel(a)             # squeeze to 1-D
+            return a if a.size > 0 else None
+
+        cv_arrs = [x for x in (_to_1d(r) for r in cv_runs) if x is not None]
+        ob_arrs = [x for x in (_to_1d(r) for r in ob_runs) if x is not None]
+        if not cv_arrs or not ob_arrs:
+            continue
+
+        # Truncate to the shortest available length
+        min_len = min(min(a.shape[0] for a in cv_arrs),
+                      min(b.shape[0] for b in ob_arrs))
+        if min_len <= 0:
+            continue
+
+        cv = np.vstack([a[:min_len] for a in cv_arrs])
+        ob = np.vstack([b[:min_len] for b in ob_arrs])
+
+        mean_cv, std_cv = cv.mean(0), cv.std(0)
+        mean_ob, std_ob = ob.mean(0), ob.std(0)
+        x = np.arange(min_len)
+
+        fig, ax1 = plt.subplots(figsize=(10.5, 4.8))
+        ax2 = ax1.twinx()
+
+        # Individual runs
+        for r in cv:
+            ax1.plot(x, r, color=color_cv, alpha=alpha_runs,
+                     linewidth=1.0, zorder=2)
+        for r in ob:
+            ax2.plot(x, r, color=color_ob, alpha=alpha_runs,
+                     linewidth=1.0, zorder=2)
+
+        # Means
+        l1, = ax1.plot(x, mean_cv, color=color_cv, linewidth=2.6,
+                       label=r"constraint $\|x-y\|$", zorder=4)
+        l2, = ax2.plot(x, mean_ob, color=color_ob, linewidth=2.6,
+                       label=r"objective $f(x)+g(z)$", zorder=4)
+
+        # Bands
+        if show_mean_band:
+            ax1.fill_between(x, mean_cv-std_cv, mean_cv+std_cv,
+                             color=color_cv, alpha=0.18, zorder=1)
+            ax2.fill_between(x, mean_ob-std_ob, mean_ob+std_ob,
+                             color=color_ob, alpha=0.18, zorder=1)
+
+        if ylog_cv:
+            ax1.set_yscale("log")
+        if ylog_obj:
+            ax2.set_yscale("log")
+
+        ax1.set_xlabel("Iteration")
+        ax1.set_ylabel(r"Constraint violation $\|x-y\|$", color=color_cv)
+        ax2.set_ylabel(r"Objective $f(x)+g(z)$", color=color_ob)
+        ax1.tick_params(axis='y', colors=color_cv)
+        ax2.tick_params(axis='y', colors=color_ob)
+
+        label = _key_to_label(k)
+        ax1.set_title(f"{label} — constraint & objective vs iteration")
+        ax1.grid(True, which='both', linestyle=':', alpha=0.6)
+
+        ax1.legend([l1, l2], [l1.get_label(), l2.get_label()],
+                   loc="center left", bbox_to_anchor=(1, 0.5))
+
+        fig.tight_layout()
+        fname = f"{_safe_name_local(label)}_cv_obj_twin_num_trials_{num_trials}.png"
+        outpath = os.path.join(outdir, fname)
+        fig.savefig(outpath, dpi=160, bbox_inches='tight')
+        plt.close(fig)
+
 
 # ---------- boxplot: iterations to finish ----------
 
@@ -253,6 +421,70 @@ def plot_rho_trajectories_all(
     plt.close()
 
 
+def plot_rho_trajectories_all_versatille(
+    rho_hist: Dict[Tuple[str, bool, str, str], List[np.ndarray]],
+    title: str,
+    outpath: str,
+    y_log: bool = True,
+    show_mean_band: bool = True,
+    alpha_runs: float = 0.35
+):
+    """
+    For each method: plot all runs (thin) and mean±std (thick band) on one figure,
+    assigning a unique color per method.
+    """
+    ensure_dir(os.path.dirname(outpath) or ".")
+    plt.figure(figsize=(12, 6))
+
+    # Use a colormap to assign unique colors
+    cmap = get_cmap("tab10")  # or "tab20", "viridis", etc.
+    num_methods = len(rho_hist.keys())
+    colors = [cmap(i % cmap.N) for i in range(num_methods)]
+
+    linestyles = ['-', '--', '-.', ':']
+    ls_idx = 0
+
+    keys = sorted(list(rho_hist.keys()), key=_key_sorter)
+
+    for i, k in enumerate(keys):
+        runs = rho_hist[k]
+        if len(runs) == 0:
+            continue
+        stack = align_to_min_length([np.asarray(r) for r in runs])
+        mean = stack.mean(axis=0)
+        std = stack.std(axis=0)
+
+        color = colors[i % len(colors)]
+        linestyle = linestyles[ls_idx % len(linestyles)]
+
+        # Plot individual runs (faint)
+        for r in stack:
+            plt.plot(r, linestyle=linestyle, color=color,
+                     alpha=alpha_runs, linewidth=1.0)
+
+        # Mean ± std
+        x = np.arange(len(mean))
+        plt.plot(mean, linewidth=2.5, color=color, label=method_label(k))
+        if show_mean_band:
+            plt.fill_between(x, mean - std, mean + std,
+                             color=color, alpha=0.15)
+
+        ls_idx += 1
+
+    if y_log:
+        plt.yscale("log")
+    plt.xlabel("Iteration")
+    plt.ylabel(r"$\rho$")
+    plt.title(title)
+
+    # Legend outside plot area
+    plt.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+    plt.grid(True, which='both', linestyle=':')
+    plt.tight_layout()
+    plt.savefig(outpath, dpi=160, bbox_inches='tight')
+    plt.close()
+
+
 def plot_rho_trajectories_per_method(
     rho_hist: Dict[Tuple[str, bool, str, str], List[np.ndarray]],
     outdir: str,
@@ -266,6 +498,59 @@ def plot_rho_trajectories_per_method(
     saved = []
 
     for k in sorted(rho_hist.keys()):
+        runs = rho_hist[k]
+        if not runs:
+            continue
+
+        # stack to shortest length
+        min_len = min(len(r) for r in runs)
+        stack = np.vstack([np.asarray(r[:min_len]) for r in runs])
+        mean = stack.mean(axis=0)
+        std = stack.std(axis=0)
+        x = np.arange(min_len)
+
+        fig, ax = plt.subplots(figsize=(9, 4))
+        for r in stack:
+            ax.plot(x, r, alpha=0.35)
+
+        ax.plot(x, mean, linewidth=2.5, label=f"mean: {method_label(k)}")
+        ax.fill_between(x, mean-std, mean+std, alpha=0.2)
+
+        if y_log:
+            ax.set_yscale("log")
+        ax.set_xlabel("Iteration")
+        ax.set_ylabel(r"$\rho$")
+        ax.set_title(f"ρ Trajectories — {method_label(k)}")
+        ax.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+        ax.grid(True, which='both', linestyle=':')
+        fig.tight_layout()
+
+        # build a FILE path; don't overwrite 'outdir'
+        fname = f"{_safe_name(method_label(k))}.png"
+        fpath = os.path.join(outdir, fname)
+        plt.savefig(fpath, dpi=160, bbox_inches='tight')
+        plt.close(fig)
+
+        saved.append(fpath)
+
+    return saved
+
+
+def plot_rho_trajectories_per_method_versatille(
+    rho_hist: Dict[Tuple[str, bool, str, str], List[np.ndarray]],
+    outdir: str,
+    y_log: bool = True
+) -> List[str]:
+    """
+    One figure per method: all runs + mean±std.
+    Returns list of saved filepaths.
+    """
+    os.makedirs(outdir, exist_ok=True)
+    saved = []
+
+    keys = sorted(list(rho_hist.keys()), key=_key_sorter)
+
+    for k in keys:
         runs = rho_hist[k]
         if not runs:
             continue
@@ -341,107 +626,6 @@ def plot_loss_or_obj_vs_iter(log, label, title: str = "Objective vs Iterations",
     plt.savefig(f"{outdir}/{title.replace(' ', '_')}.png", bbox_inches='tight')
 
 
-# def plot_objective_by_method(obj,
-#                              backends=("jax", "numpy"),
-#                              outdir="plots_objective",
-#                              require_all_backends=True,
-#                              show_trials=True,
-#                              show_mean=True,
-#                              with_std=True,
-#                              y_log=False,
-#                              dpi=160,):
-#     """
-#     obj[(method, backend)] -> list of trials, each trial is a 1D list/array of objective values per iter.
-#     Creates one figure per method with JAX and NumPy curves on the same axes.
-#     """
-#     os.makedirs(outdir, exist_ok=True)
-
-#     def _method_sort_key(m):
-#         # m = (loss_type, online, online_type, param)
-#         return (m[0], m[1], m[2], m[3])
-
-#     def _label_for_method(m):
-#         loss, online, online_type, param = m
-#         return f"{loss} | {'online' if online else 'offline'} | {online_type} | {param}"
-
-#     pure_methods = sorted({k[0] for k in obj.keys()}, key=_method_sort_key)
-#     print(pure_methods)
-
-#     backend_style = {
-#         backends[0]:   {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[0]},
-#         backends[1]: {"linestyle": "--", "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[1]},
-#     }
-
-#     saved = []
-#     for m in pure_methods:
-#         # Which requested backends have non-empty data?
-#         avail = [b for b in backends if (m, b) in obj and len(obj[(m, b)]) > 0]
-#         if require_all_backends and len(avail) != len(backends):
-#             continue
-#         if not require_all_backends and not avail:
-#             continue
-
-#         plt.figure(figsize=(9.5, 4.8))
-#         title = f"Objective vs iteration — {_label_for_method(m)}"
-#         plt.title(title)
-#         plt.xlabel("Iteration")
-#         plt.ylabel("Objective")
-#         if y_log:
-#             plt.yscale("log")
-
-#         for be in avail:
-#             trials = obj[(m, be)]
-#             # normalize each trial to a 1D float array
-#             trials = [np.asarray(t, dtype=float).ravel()
-#                       for t in trials if len(t) > 0]
-#             if not trials:
-#                 continue
-
-#             max_len = max(len(t) for t in trials)
-#             T = len(trials)
-#             pad = np.full((T, max_len), np.nan, dtype=float)
-#             for i, t in enumerate(trials):
-#                 pad[i, :len(t)] = t
-
-#             style = backend_style.get(be, {})
-#             # plot individual trials
-#             if show_trials:
-#                 for i in range(T):
-#                     plt.plot(
-#                         pad[i, :],
-#                         linestyle=style.get("linestyle", "-"),
-#                         alpha=style.get("alpha_trials", 0.20),
-#                         label=None,
-#                     )
-
-#             # plot mean and std band
-#             if show_mean:
-#                 mean = np.nanmean(pad, axis=0)
-#                 (line,) = plt.plot(
-#                     mean,
-#                     linestyle=style.get("linestyle", "-"),
-#                     linewidth=style.get("lw_mean", 2.0),
-#                     label=style.get("label", be) + " (mean)",
-#                 )
-#                 if with_std and T >= 2:
-#                     std = np.nanstd(pad, axis=0)
-#                     x = np.arange(max_len)
-#                     color = line.get_color()
-#                     plt.fill_between(x, mean - std, mean + std,
-#                                      alpha=0.15, linewidth=0, color=color)
-
-#         plt.legend(loc="upper left", bbox_to_anchor=(
-#             1.02, 1.0), borderaxespad=0.0)
-#         plt.tight_layout()
-
-#         fname = _safe_name(f"obj_{_label_for_method(m)}.png")
-#         outpath = os.path.join(outdir, fname)
-#         plt.savefig(outpath, dpi=dpi)
-#         plt.close()
-#         saved.append(outpath)
-
-#     return saved
-
 def plot_series_by_method(
     series,
     *,
@@ -450,7 +634,7 @@ def plot_series_by_method(
     series_name="Series",          # e.g., "Objective" or "Loss"
     title_prefix=None,             # e.g., "Objective vs iteration" / "Loss vs iteration"
     y_label=None,                  # e.g., "Objective" / "Loss"
-    require_all_backends=True,
+    require_all_backends=False,
     show_trials=True,
     show_mean=True,
     with_std=True,
@@ -481,12 +665,23 @@ def plot_series_by_method(
     # Derive the set of "pure" methods (without backend)
     pure_methods = sorted({k[0] for k in series.keys()}, key=_method_sort_key)
 
-    backend_style = {
-        backends[0]: {"linestyle": "-",  "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[0]},
-        backends[1]: {"linestyle": "--", "alpha_trials": 0.22, "lw_mean": 2.2, "label": backends[1]},
-    }
+    _linestyles = ["-", "--", "-.", ":"]
+    _alpha_trials = 0.22
+    _lw_mean = 2.2
+
+    backend_style = {}
+    for i, be in enumerate(backends):
+        backend_style[be] = {
+            "linestyle": _linestyles[i % len(_linestyles)],
+            "alpha_trials": _alpha_trials,
+            "lw_mean": _lw_mean,
+            "label": be,
+        }
 
     saved = []
+    print("pure_methods:", pure_methods)
+    print("backends:", backends)
+    print("series keys:", series.keys())
     for m in pure_methods:
         # Which requested backends have non-empty data?
         avail = [b for b in backends if (
@@ -495,6 +690,8 @@ def plot_series_by_method(
             continue
         if not require_all_backends and not avail:
             continue
+
+        print("avail:", avail)
 
         plt.figure(figsize=(9.5, 4.8))
         title = f"{title_prefix} — {_label_for_method(m)}"
@@ -567,7 +764,7 @@ def plot_objective_by_method(
     *,
     backends=("jax", "numpy"),
     outdir="plots_objective",
-    require_all_backends=True,
+    require_all_backends=False,
     show_trials=True,
     show_mean=True,
     with_std=True,
@@ -595,7 +792,7 @@ def plot_loss_by_method(
     *,
     backends=("jax", "numpy"),
     outdir="plots_loss",
-    require_all_backends=True,
+    require_all_backends=False,
     show_trials=True,
     show_mean=True,
     with_std=True,
@@ -629,7 +826,7 @@ def plot_residuals_and_tolerances_by_method(
     eps_dua_dict=None,
     backends=("jax", "numpy"),
     outdir="plots_residuals",
-    require_all_backends=True,
+    require_all_backends=False,
     show_trials=True,
     show_mean=True,
     with_std=True,

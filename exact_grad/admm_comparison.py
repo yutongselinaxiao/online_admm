@@ -7,7 +7,8 @@ import jax.numpy as jnp
 import numpy as np
 from tqdm import trange
 # Backends & driver
-from exact_grad.simple_admm_exact_gradient import *
+# from exact_grad.simple_admm_exact_gradient import *
+from exact_grad.quadratic_admm_jax_and_np import *
 # Plot helpers (DO NOT reimplement — we import and call them)
 from exact_grad.plot_helper_exact_grad import (
     ensure_dir,
@@ -25,10 +26,12 @@ jax.config.update("jax_enable_x64", True)
 
 key = jax.random.key(0)
 m, n = 80, 50
-root_dir = "admm_comparison_between_jax_and_numpy/jax_numpy_fd_results"
+num_trials = 20
+root_dir = "admm_comparison_between_jax_and_numpy/swapped_first_two_update_steps"
 os.makedirs(root_dir, exist_ok=True)
+rho0 = 1
 # spec for different experimental settings
-run_spec = "comparison_jax_numpy_rho0_1e-3_bal"
+run_spec = f"all_methods_20_trials_original_order_rho0_{rho0}"
 exp_root_dir = os.path.join(root_dir, f"{run_spec}/")
 os.makedirs(exp_root_dir, exist_ok=True)
 
@@ -36,19 +39,24 @@ methods = [
     # ("bal", True, "exact_grad", "rho"),
     ("bal", True, "exact_grad", "nu"),
     # ("sum", True, "exact_grad", "rho"),
-    # ("sum", True, "exact_grad", "nu"),
+    ("sum", True, "exact_grad", "nu"),
     # ("lyap", True, "exact_grad", "rho"),
     # ("lyap", True, "exact_grad", "nu"),
     # ("bal", True, "finite_diff", "rho"),
-    # ("bal", True, "finite_diff", "nu"),
+    ("bal", True, "finite_diff", "nu"),
     # ("sum", True, "finite_diff", "rho"),
-    # ("sum", True, "finite_diff", "nu"),
+    ("sum", True, "finite_diff", "nu"),
     # ("lyap", True, "finite_diff", "rho"),
     # ("lyap", True, "finite_diff", "nu"),
-    # ("bal", False, "exact_grad", "rho")
+    ("bal", False, "exact_grad", "rho"),
+    ("bal", True, "analytic", "nu"),
+    ("sum", True, "analytic", "nu"),
+    # ("bal", True, "finite_diff", "nu"),
+    # ("sum", True, "finite_diff", "nu"),
+    # ("bal", False, "analytic", "rho")
 ]
 
-num_trials = 10
+
 # rho_hist = {m: [] for m in methods}
 # constraint_violation = {m: [] for m in methods}
 # obj = {m: [] for m in methods}
@@ -58,7 +66,7 @@ num_trials = 10
 
 
 # Uncomment here if running comparison for jax and numpy -------------------------------------
-backends = ["jax", "numpy"]
+backends = ["jax"]
 
 rho_hist = {}
 constraint_violation = {}
@@ -107,7 +115,7 @@ for trial in range(num_trials):
             print(
                 f"\n=== Running online ADMM with loss_type={loss_type}, online={online}, online_type={online_type}, param={param} ===")
             state, rho_final, logs = online_admm(
-                A, b, max_it=1000, rho0=1e-3, eta=0.05,
+                A, b, max_it=1000, rho0=rho0, eta=0.05,
                 loss_type=loss_type, param=param, online=online, online_type=online_type, eps_abs=1e-4, eps_rel=1e-3
             )
             f.write(
@@ -154,27 +162,27 @@ for trial in range(num_trials):
 
             # Uncomment here if running comparison for jax and numpy -------------------------------------
             # run admm online for numpy implementation
-            if loss_type != "lyap":  # skip lyap for numpy
-                x0 = np.zeros(n)
-                y0 = np.zeros(n)
-                lam0 = np.zeros(n)
-                res = run_admm(A, b, max_iter=1000, rho0=1e-3,
-                               loss_type='balance' if loss_type == 'bal' else 'sum', online=online, online_mode=online_type if online_type == "finite_diff" else 'analytic', abs_tol=1e-4, rel_tol=1e-3,
-                               x0=x0, y0=y0, lam0=lam0, alpha=0.05)
-                rho_hist[(method, "numpy")].append(res["rho"])
-                constraint_violation[(method, "numpy")].append(res["r"])
-                obj[(method, "numpy")].append(res["obj"])
-                iters_taken[(method, "numpy")].append(int(res["iters"]))
-                objective_hist_fg[(method, "numpy")].append(
-                    res["obj"])  # may need to change
-                epi_dua_hist[(method, "numpy")].append(
-                    res["eps_dua_hist"])
-                epi_pri_hist[(method, "numpy")].append(
-                    res["eps_pri_hist"])
-                s_norm_hist[(method, "numpy")].append(
-                    res["s"])
-                online_loss_hist[(method, "numpy")].append(
-                    res["L"])
+            # if loss_type != "lyap":  # skip lyap for numpy
+            #     x0 = np.zeros(n)
+            #     y0 = np.zeros(n)
+            #     lam0 = np.zeros(n)
+            #     res = run_admm(A, b, max_iter=1000, rho0=10,
+            #                    loss_type='balance' if loss_type == 'bal' else 'sum', online=online, online_mode=online_type if online_type == "finite_diff" else 'analytic', abs_tol=1e-4, rel_tol=1e-3,
+            #                    x0=x0, y0=y0, lam0=lam0, alpha=0.05)
+            #     rho_hist[(method, "numpy")].append(res["rho"])
+            #     constraint_violation[(method, "numpy")].append(res["r"])
+            #     obj[(method, "numpy")].append(res["obj"])
+            #     iters_taken[(method, "numpy")].append(int(res["iters"]))
+            #     objective_hist_fg[(method, "numpy")].append(
+            #         res["obj"])  # may need to change
+            #     epi_dua_hist[(method, "numpy")].append(
+            #         res["eps_dua_hist"])
+            #     epi_pri_hist[(method, "numpy")].append(
+            #         res["eps_pri_hist"])
+            #     s_norm_hist[(method, "numpy")].append(
+            #         res["s"])
+            #     online_loss_hist[(method, "numpy")].append(
+            #         res["L"])
             # print("for numpy, the s norm values are:")
             # print(res["s"])
             # Uncomment above if running comparison for jax and numpy -------------------------------------
@@ -201,10 +209,17 @@ plots_dir = os.path.join(exp_root_dir, f"aggregate_plots/")
 ensure_dir(plots_dir)
 
 # Uncomment here if running comparison for jax and numpy -------------------------------------
+plot_iters_boxplot(
+    iters_taken,
+    outpath=os.path.join(
+        plots_dir, "boxplot_iterations.png"),
+    order_keys=ordered_methods
+)
+
 saved_paths = plot_objective_by_method(
     obj=obj,
     outdir=os.path.join(plots_dir, "obj_plots"),
-    backends=("jax", "numpy"),
+    backends=("jax",),
     show_trials=True,
     show_mean=True,
     with_std=True,
@@ -215,7 +230,7 @@ print("\nSaved:", *saved_paths, sep="\n  ")
 saved_paths_online_loss = plot_loss_by_method(
     loss=online_loss_hist,
     outdir=os.path.join(plots_dir, "online_loss_plots"),
-    backends=("jax", "numpy"),
+    backends=("jax",),
     show_trials=True,
     show_mean=True,
     with_std=True,
@@ -228,7 +243,7 @@ saved_resid = plot_residuals_and_tolerances_by_method(
     eps_pri_dict=epi_pri_hist,     # or None
     eps_dua_dict=epi_dua_hist,     # or None
     outdir=os.path.join(plots_dir, "residuals_with_tolerances"),
-    backends=("jax", "numpy"),
+    backends=("jax",),
     require_all_backends=False,    # plot even if only one backend is present
     y_log=True
 )
@@ -247,12 +262,12 @@ plot_cv_obj_twin_per_method(
 )
 
 
-plot_iters_boxplot(
-    iters_taken,
-    outpath=os.path.join(
-        plots_dir, "boxplot_iterations.png"),
-    order_keys=ordered_methods
-)
+# plot_iters_boxplot(
+#     iters_taken,
+#     outpath=os.path.join(
+#         plots_dir, "boxplot_iterations.png"),
+#     order_keys=ordered_methods
+# )
 # ρ trajectories: single grand figure with all methods (overlay),
 # plus one figure per method with all runs + mean±std
 plot_rho_trajectories_all(

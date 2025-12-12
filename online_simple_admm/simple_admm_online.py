@@ -54,17 +54,17 @@ def make_data(n, scale_b=1.0, seed=None):
     return A, b, x0, y0, lam0
 
 
-def pad_to_same_length(list_of_arrays, fill=np.nan):
-    L = max(len(a) for a in list_of_arrays)
-    out = []
-    for a in list_of_arrays:
-        if len(a) < L:
-            tmp = np.full(L, fill, dtype=float)
-            tmp[:len(a)] = a
-            out.append(tmp)
-        else:
-            out.append(np.array(a, dtype=float))
-    return np.vstack(out)
+# def pad_to_same_length(list_of_arrays, fill=np.nan):
+#     L = max(len(a) for a in list_of_arrays)
+#     out = []
+#     for a in list_of_arrays:
+#         if len(a) < L:
+#             tmp = np.full(L, fill, dtype=float)
+#             tmp[:len(a)] = a
+#             out.append(tmp)
+#         else:
+#             out.append(np.array(a, dtype=float))
+#     return np.vstack(out)
 
 # ====================== Online rho tuner ======================
 
@@ -337,6 +337,8 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
 
         # Record
         r, s = compute_residuals(x, y, rho, y_prev)
+        # if len(objs) <= 2:
+        #     print("Initial ||r||, ||s||:", r, s)
         objs.append(objective(A, b, x))
         Rs.append(r)
         Ss.append(s)
@@ -364,6 +366,10 @@ def run_admm(A, b, rho0, max_iter=1000, abs_tol=1e-6, rel_tol=1e-4, radius=1.0,
         eps_dua = np.sqrt(n)*abs_tol + rel_tol*np.linalg.norm(lam)
         eps_pri_hist.append(eps_pri)
         eps_dua_hist.append(eps_dua)
+        # if len(objs) <= 2:
+        #     print("Eps pri, eps dua:", eps_pri, eps_dua)
+        #     print("Gradient g:", Gs[-1] if online else "N/A")
+        #     print("Current rho:", rho)
         if r <= eps_pri and s <= eps_dua:
             break
 

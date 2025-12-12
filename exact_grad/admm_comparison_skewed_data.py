@@ -8,7 +8,8 @@ import numpy as np
 from tqdm import trange
 # Backends & driver
 from exact_grad.online_driver import online_admm
-from exact_grad.simple_admm_exact_gradient import *
+# from exact_grad.simple_admm_exact_gradient import *
+from exact_grad.quadratic_admm_jax_and_np import *
 # Plot helpers (DO NOT reimplement — we import and call them)
 from exact_grad.plot_helper_exact_grad import (
     ensure_dir,
@@ -24,7 +25,7 @@ from online_simple_admm import *
 
 key = jax.random.key(0)
 m, n = 200, 50
-root_dir = "admm_comparison_between_jax_and_numpy"
+root_dir = "admm_comparison_between_vector_and_scalar_rho"
 os.makedirs(root_dir, exist_ok=True)
 
 methods = [
@@ -43,7 +44,7 @@ methods = [
     ("bal", False, "exact_grad", "rho")
 ]
 
-num_trials = 10
+num_trials = 5
 # rho_hist = {m: [] for m in methods}
 # constraint_violation = {m: [] for m in methods}
 # obj = {m: [] for m in methods}
@@ -169,7 +170,7 @@ def run_numpy_admm_on_data(
 
 
 # spec for different experimental settings
-run_spec = "jax_200_50_new_data_gen"
+run_spec = "jax_200_50_new_data_gen_11_1_5trials"
 
 
 for trial in range(num_trials):
