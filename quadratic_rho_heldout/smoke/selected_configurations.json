@@ -1,0 +1,10 @@
+{
+  "extreme_uneven_groups": {
+    "fixed_scalar": 3000.0,
+    "fixed_grouped": [
+      1.0,
+      100.0,
+      10000.0
+    ]
+  }
+}

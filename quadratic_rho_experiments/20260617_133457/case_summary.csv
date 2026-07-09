@@ -1,0 +1,2 @@
+case,trials,grouped_wins,scalar_wins,mean_iter_delta_scalar_minus_grouped,median_iter_delta_scalar_minus_grouped,mean_iter_ratio_scalar_over_grouped
+extreme_uneven_groups,10,7,3,22.3,0.0,2.85731560283688

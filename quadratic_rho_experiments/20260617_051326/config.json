@@ -1,0 +1,138 @@
+{
+  "m": 200,
+  "n": 50,
+  "trials": 5,
+  "seed": 0,
+  "max_iters": 300,
+  "tol_stat": 0.0001,
+  "tol_feas": 1e-06,
+  "step_size": 0.01,
+  "rho_grid": [
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0,
+    300.0,
+    1000.0,
+    3000.0,
+    10000.0
+  ],
+  "group_grid": [
+    0.0001,
+    0.01,
+    1.0,
+    100.0,
+    10000.0
+  ],
+  "cases": "all",
+  "outdir": "quadratic_rho_experiments\\20260617_051326",
+  "plot": true,
+  "progress": true,
+  "case_specs": [
+    {
+      "name": "mild_negative_control",
+      "scales": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "corrs": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "fracs": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "x_scales": [
+        0.1,
+        1.0,
+        5.0
+      ],
+      "noise": 0.05
+    },
+    {
+      "name": "moderate_group_heterogeneity",
+      "scales": [
+        0.05,
+        1.0,
+        20.0
+      ],
+      "corrs": [
+        0.9,
+        0.2,
+        0.9
+      ],
+      "fracs": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "x_scales": [
+        0.1,
+        1.0,
+        5.0
+      ],
+      "noise": 0.05
+    },
+    {
+      "name": "extreme_uneven_groups",
+      "scales": [
+        0.0001,
+        1.0,
+        10000.0
+      ],
+      "corrs": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "fracs": [
+        0.2,
+        0.4,
+        0.4
+      ],
+      "x_scales": [
+        0.1,
+        1.0,
+        5.0
+      ],
+      "noise": 0.1
+    },
+    {
+      "name": "extreme_uneven_highcorr",
+      "scales": [
+        0.0001,
+        1.0,
+        10000.0
+      ],
+      "corrs": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "fracs": [
+        0.2,
+        0.4,
+        0.4
+      ],
+      "x_scales": [
+        0.1,
+        1.0,
+        5.0
+      ],
+      "noise": 0.1
+    }
+  ]
+}

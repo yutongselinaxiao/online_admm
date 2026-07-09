@@ -1,0 +1,47 @@
+[
+  {
+    "case": "extreme_uneven_groups",
+    "trials": 10,
+    "grouped_wins": 10,
+    "scalar_wins": 0,
+    "grouped_converged": 9,
+    "scalar_converged": 0,
+    "mean_scalar_iters": 150.0,
+    "mean_grouped_iters": 60.0,
+    "mean_iter_delta_scalar_minus_grouped": 90.0,
+    "median_iter_delta_scalar_minus_grouped": 100.5,
+    "mean_iter_ratio_scalar_over_grouped": 4.655366456733076,
+    "median_scalar_rel_obj_gap": 0.0023035011718858245,
+    "median_grouped_rel_obj_gap": 6.780316064991521e-07
+  },
+  {
+    "case": "homogeneous_control",
+    "trials": 10,
+    "grouped_wins": 0,
+    "scalar_wins": 10,
+    "grouped_converged": 10,
+    "scalar_converged": 10,
+    "mean_scalar_iters": 12.2,
+    "mean_grouped_iters": 12.2,
+    "mean_iter_delta_scalar_minus_grouped": 0.0,
+    "median_iter_delta_scalar_minus_grouped": 0.0,
+    "mean_iter_ratio_scalar_over_grouped": 1.0,
+    "median_scalar_rel_obj_gap": 6.053797323712917e-07,
+    "median_grouped_rel_obj_gap": 6.053797323712917e-07
+  },
+  {
+    "case": "moderate_group_heterogeneity",
+    "trials": 10,
+    "grouped_wins": 4,
+    "scalar_wins": 6,
+    "grouped_converged": 10,
+    "scalar_converged": 10,
+    "mean_scalar_iters": 37.2,
+    "mean_grouped_iters": 33.1,
+    "mean_iter_delta_scalar_minus_grouped": 4.1,
+    "median_iter_delta_scalar_minus_grouped": 0.0,
+    "mean_iter_ratio_scalar_over_grouped": 1.1212094155844157,
+    "median_scalar_rel_obj_gap": 9.325740907492608e-07,
+    "median_grouped_rel_obj_gap": 8.736485765381552e-07
+  }
+]

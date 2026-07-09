@@ -1,0 +1,3 @@
+method,test_instances,converged,convergence_rate,mean_iters,median_iters,mean_elapsed_sec,median_elapsed_sec,median_final_gap
+online_scalar,20,1,0.05,1987.5,2000.0,1.8310834450000357,1.8016688499999418,0.28743909541322765
+online_grouped,20,10,0.5,1530.35,1980.0,1.6362946050000118,1.7979809000000841,1.4897054461116e-06

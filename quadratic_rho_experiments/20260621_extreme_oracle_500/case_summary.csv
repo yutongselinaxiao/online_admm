@@ -1,0 +1,2 @@
+case,trials,grouped_wins,scalar_wins,grouped_converged,scalar_converged,mean_scalar_iters,mean_grouped_iters,mean_iter_delta_scalar_minus_grouped,median_iter_delta_scalar_minus_grouped,mean_iter_ratio_scalar_over_grouped,median_scalar_rel_obj_gap,median_grouped_rel_obj_gap
+extreme_uneven_groups,10,10,0,10,9,350.8,77.9,272.9,297.0,9.108807530665715,2.598768200912094e-07,6.780316064991521e-07

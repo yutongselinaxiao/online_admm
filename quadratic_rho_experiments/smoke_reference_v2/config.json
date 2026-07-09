@@ -1,0 +1,68 @@
+{
+  "m": 40,
+  "n": 15,
+  "trials": 1,
+  "seed": 0,
+  "max_iters": 20,
+  "tol_stat": 0.0001,
+  "tol_feas": 1e-06,
+  "step_size": 0.01,
+  "tol_obj_gap": 0.0001,
+  "rho_grid": [
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0,
+    30.0,
+    100.0,
+    300.0,
+    1000.0,
+    3000.0,
+    10000.0
+  ],
+  "group_grid": [
+    0.0001,
+    0.01,
+    1.0,
+    100.0,
+    10000.0
+  ],
+  "cases": "extreme_uneven_groups",
+  "outdir": "quadratic_rho_experiments\\smoke_reference_v2",
+  "plot": false,
+  "progress": false,
+  "max_group_combos": 20,
+  "case_specs": [
+    {
+      "name": "extreme_uneven_groups",
+      "scales": [
+        0.0001,
+        1.0,
+        10000.0
+      ],
+      "corrs": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "fracs": [
+        0.2,
+        0.4,
+        0.4
+      ],
+      "x_scales": [
+        0.1,
+        1.0,
+        5.0
+      ],
+      "noise": 0.1
+    }
+  ]
+}

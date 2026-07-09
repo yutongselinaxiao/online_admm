@@ -1,0 +1,5 @@
+case,method,test_instances,converged,convergence_rate,mean_iters,median_iters,mean_elapsed_sec,median_elapsed_sec,median_final_gap
+extreme_uneven_groups,fixed_grouped,2,0,0.0,50.0,50.0,0.025121749999982512,0.025121749999982512,0.016654621349762422
+extreme_uneven_groups,fixed_scalar,2,0,0.0,50.0,50.0,0.02206805000002987,0.02206805000002987,0.00010508994065946964
+extreme_uneven_groups,online_grouped,2,0,0.0,50.0,50.0,0.045016399999980194,0.045016399999980194,395.6679820797701
+extreme_uneven_groups,online_scalar,2,0,0.0,50.0,50.0,0.034849950000023,0.034849950000023,1991.093797235446

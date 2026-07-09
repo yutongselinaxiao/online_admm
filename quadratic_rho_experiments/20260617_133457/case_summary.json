@@ -1,0 +1,11 @@
+[
+  {
+    "case": "extreme_uneven_groups",
+    "trials": 10,
+    "grouped_wins": 7,
+    "scalar_wins": 3,
+    "mean_iter_delta_scalar_minus_grouped": 22.3,
+    "median_iter_delta_scalar_minus_grouped": 0.0,
+    "mean_iter_ratio_scalar_over_grouped": 2.85731560283688
+  }
+]

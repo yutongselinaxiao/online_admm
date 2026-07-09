@@ -1,0 +1,17 @@
+[
+  {
+    "case": "extreme_uneven_groups",
+    "trials": 10,
+    "grouped_wins": 10,
+    "scalar_wins": 0,
+    "grouped_converged": 10,
+    "scalar_converged": 9,
+    "mean_scalar_iters": 350.8,
+    "mean_grouped_iters": 77.9,
+    "mean_iter_delta_scalar_minus_grouped": 272.9,
+    "median_iter_delta_scalar_minus_grouped": 297.0,
+    "mean_iter_ratio_scalar_over_grouped": 9.108807530665715,
+    "median_scalar_rel_obj_gap": 2.598768200912094e-07,
+    "median_grouped_rel_obj_gap": 6.780316064991521e-07
+  }
+]

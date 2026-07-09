@@ -1,0 +1,4 @@
+case,trials,grouped_wins,scalar_wins,grouped_converged,scalar_converged,mean_scalar_iters,mean_grouped_iters,mean_iter_delta_scalar_minus_grouped,median_iter_delta_scalar_minus_grouped,mean_iter_ratio_scalar_over_grouped,median_scalar_rel_obj_gap,median_grouped_rel_obj_gap
+extreme_uneven_groups,10,10,0,9,0,150.0,60.0,90.0,100.5,4.655366456733076,0.0023035011718858245,6.780316064991521e-07
+homogeneous_control,10,0,10,10,10,12.2,12.2,0.0,0.0,1.0,6.053797323712917e-07,6.053797323712917e-07
+moderate_group_heterogeneity,10,4,6,10,10,37.2,33.1,4.1,0.0,1.1212094155844157,9.325740907492608e-07,8.736485765381552e-07

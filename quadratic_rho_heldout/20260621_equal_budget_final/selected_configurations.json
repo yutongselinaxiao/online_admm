@@ -1,0 +1,26 @@
+{
+  "homogeneous_control": {
+    "fixed_scalar": 1.0,
+    "fixed_grouped": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "moderate_group_heterogeneity": {
+    "fixed_scalar": 3.0,
+    "fixed_grouped": [
+      0.01,
+      1.0,
+      100.0
+    ]
+  },
+  "extreme_uneven_groups": {
+    "fixed_scalar": 30.0,
+    "fixed_grouped": [
+      0.01,
+      1.0,
+      10000.0
+    ]
+  }
+}

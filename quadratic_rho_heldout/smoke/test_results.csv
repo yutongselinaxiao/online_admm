@@ -1,0 +1,9 @@
+case,seed,method,configuration,iters,converged,final_rel_obj_gap,elapsed_sec
+extreme_uneven_groups,100,fixed_scalar,3000.0,50,False,0.00011380968116281309,0.016963500000031217
+extreme_uneven_groups,100,fixed_grouped,"[1.0, 100.0, 10000.0]",50,False,0.014578083836801314,0.025262199999986024
+extreme_uneven_groups,100,online_scalar,"{""rho0"": 1.0, ""eta"": 0.05}",50,False,1913.275481843407,0.0338130000000092
+extreme_uneven_groups,100,online_grouped,"{""rho0"": 1.0, ""eta"": 0.05}",50,False,397.71786527482675,0.05060589999999365
+extreme_uneven_groups,101,fixed_scalar,3000.0,50,False,9.637020015612618e-05,0.027172600000028524
+extreme_uneven_groups,101,fixed_grouped,"[1.0, 100.0, 10000.0]",50,False,0.01873115886272353,0.024981299999979
+extreme_uneven_groups,101,online_scalar,"{""rho0"": 1.0, ""eta"": 0.05}",50,False,2068.912112627485,0.0358869000000368
+extreme_uneven_groups,101,online_grouped,"{""rho0"": 1.0, ""eta"": 0.05}",50,False,393.61809888471356,0.039426899999966736

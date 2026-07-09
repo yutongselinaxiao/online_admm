@@ -1,0 +1,25 @@
+[
+  {
+    "case": "extreme_uneven_groups",
+    "trial": 0,
+    "winner": "grouped",
+    "scalar_iters": 150,
+    "grouped_iters": 150,
+    "iter_delta_scalar_minus_grouped": 0,
+    "iter_ratio_scalar_over_grouped": 1.0,
+    "scalar_converged": false,
+    "grouped_converged": false,
+    "best_scalar_rho": 10.0,
+    "best_group_rhos": "[0.0001, 1.0, 10000.0]",
+    "scalar_obj": 0.37213548611459346,
+    "grouped_obj": 0.38668803930106366,
+    "scalar_worst_group_r": 0.0013969016858346223,
+    "grouped_worst_group_r": 1.8776932508335562e-05,
+    "scalar_worst_group_s": 0.001200950816542786,
+    "grouped_worst_group_s": 0.0006262846110435893,
+    "scales": "[0.0001, 1.0, 10000.0]",
+    "corrs": "[0.2, 0.2, 0.2]",
+    "fracs": "[0.2, 0.4, 0.4]",
+    "x_scales": "[0.1, 1.0, 5.0]"
+  }
+]

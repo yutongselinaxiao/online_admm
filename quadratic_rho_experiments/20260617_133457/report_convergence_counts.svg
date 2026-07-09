@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480">
+<rect width="100%" height="100%" fill="white"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;font-size:13px;fill:#202124}.title{font-size:22px;font-weight:600}.axis{stroke:#202124;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.legend{font-size:13px}.small{font-size:11px}</style>
+<text x="450.0" y="35" text-anchor="middle" class="title">Convergence outcomes</text>
+<line x1="80" y1="390.0" x2="860" y2="390.0" class="grid"/>
+<text x="70" y="394.0" text-anchor="end">0</text>
+<line x1="80" y1="326.0" x2="860" y2="326.0" class="grid"/>
+<text x="70" y="330.0" text-anchor="end">2</text>
+<line x1="80" y1="262.0" x2="860" y2="262.0" class="grid"/>
+<text x="70" y="266.0" text-anchor="end">4</text>
+<line x1="80" y1="198.0" x2="860" y2="198.0" class="grid"/>
+<text x="70" y="202.0" text-anchor="end">6</text>
+<line x1="80" y1="134.0" x2="860" y2="134.0" class="grid"/>
+<text x="70" y="138.0" text-anchor="end">8</text>
+<line x1="80" y1="70.0" x2="860" y2="70.0" class="grid"/>
+<text x="70" y="74.0" text-anchor="end">10</text>
+<line x1="80" y1="70" x2="80" y2="390" class="axis"/>
+<line x1="80" y1="390" x2="860" y2="390" class="axis"/>
+<rect x="107.3" y="262.0" width="75.4" height="128.0" fill="#5B8FF9"/>
+<text x="145.0" y="256.0" text-anchor="middle">4</text>
+<text x="145.0" y="413" text-anchor="middle" class="small">Scalar conv</text>
+<rect x="237.3" y="198.0" width="75.4" height="192.0" fill="#5AD8A6"/>
+<text x="275.0" y="192.0" text-anchor="middle">6</text>
+<text x="275.0" y="413" text-anchor="middle" class="small">Grouped conv</text>
+<rect x="367.3" y="294.0" width="75.4" height="96.0" fill="#5D7092"/>
+<text x="405.0" y="288.0" text-anchor="middle">3</text>
+<text x="405.0" y="413" text-anchor="middle" class="small">Both</text>
+<rect x="497.3" y="294.0" width="75.4" height="96.0" fill="#61DDAA"/>
+<text x="535.0" y="288.0" text-anchor="middle">3</text>
+<text x="535.0" y="413" text-anchor="middle" class="small">Grouped only</text>
+<rect x="627.3" y="358.0" width="75.4" height="32.0" fill="#F6BD16"/>
+<text x="665.0" y="352.0" text-anchor="middle">1</text>
+<text x="665.0" y="413" text-anchor="middle" class="small">Scalar only</text>
+<rect x="757.3" y="294.0" width="75.4" height="96.0" fill="#E8684A"/>
+<text x="795.0" y="288.0" text-anchor="middle">3</text>
+<text x="795.0" y="413" text-anchor="middle" class="small">Neither</text>
+<text x="18" y="240.0" transform="rotate(-90 18 240.0)" text-anchor="middle">Count out of 10</text>
+</svg>
