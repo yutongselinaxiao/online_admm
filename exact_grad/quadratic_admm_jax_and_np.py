@@ -13,8 +13,6 @@ from .plot_helper_exact_grad import *
 jax.config.update("jax_enable_x64", True)
 
 # --- small utils ---
-root_dir = os.path.join("updated_stopping_criteria", "scalar_rho")
-os.makedirs(root_dir, exist_ok=True)
 
 
 def safe_norm(x, eps_rel=1e-12):
@@ -896,6 +894,8 @@ def check_dataset_properties(A, b, x_true, rho=1.0, name="dataset"):
 
 # -------- quick usage example --------
 if __name__ == "__main__":
+    root_dir = os.path.join("updated_stopping_criteria", "scalar_rho")
+    os.makedirs(root_dir, exist_ok=True)
     key = jax.random.key(0)
     m, n = 80, 50
     # experiment_dir = os.path.join(

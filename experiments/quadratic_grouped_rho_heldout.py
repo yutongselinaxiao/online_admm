@@ -202,6 +202,33 @@ def run_adaptive(A, b, group_ids, reference_obj, method: str, args):
             s_norm = max(float(np.linalg.norm(s_np)), 1e-12)
             gradient = np.clip(2.0 * (math.log(s_norm) - math.log(r_norm)), -2.0, 2.0)
             u_value = float(np.clip(u_value - args.online_eta * gradient, u_min, u_max))
+        elif method == "mpsra":
+            # MpSRA (Lozenski, McCann & Wohlberg, IEEE OJSP 2026; arXiv:2502.21202):
+            #   rho_j <- ||y_j^(k+1) - y_j^(k)|| / ||B_j(z_j^(k+1) - z_j^(k))||
+            # applied every T iterations (the paper heuristically selects T=5).
+            # Mapping: the dual update gives ||d y_j|| = rho_j * ||r_j||, and the dual
+            # residual s_j = rho_j * ||B_j d z_j|| gives ||B_j d z_j|| = s_j / rho_j.
+            # Hence rho_j_new = rho_j^2 * ||r_j|| / ||s_j||. Curvature-free; degenerate
+            # cases use the paper's multiplicative safeguards (tau = 10). No convergence
+            # guarantee is claimed for the adapted sequence.
+            if iteration % 5 == 0:
+                for group, indices in enumerate(group_indices):
+                    r_norm = max(float(np.linalg.norm(r_np[indices])), 1e-12)
+                    s_norm = max(float(np.linalg.norm(s_np[indices])), 1e-12)
+                    rho_g = math.exp(float(u_groups[group]))
+                    dual_step = rho_g * r_norm              # ||d y_j||
+                    z_step = s_norm / max(rho_g, 1e-12)     # ||B_j d z_j||
+                    if dual_step <= 1e-12 and z_step <= 1e-12:
+                        continue
+                    if dual_step <= 1e-12:
+                        rho_new = rho_g / 10.0
+                    elif z_step <= 1e-12:
+                        rho_new = rho_g * 10.0
+                    else:
+                        rho_new = dual_step / z_step
+                    u_groups[group] = float(
+                        np.clip(math.log(max(rho_new, 1e-300)), u_min, u_max)
+                    )
         else:
             for group, indices in enumerate(group_indices):
                 r_norm = max(float(np.linalg.norm(r_np[indices])), 1e-12)
@@ -262,7 +289,7 @@ def evaluate_case(
                     "elapsed_sec": elapsed,
                 }
             )
-        for method in ["online_scalar", "online_grouped"]:
+        for method in ["online_scalar", "online_grouped", "mpsra"]:
             result = run_adaptive(A, b, group_ids, reference_obj, method, args)
             rows.append(
                 {

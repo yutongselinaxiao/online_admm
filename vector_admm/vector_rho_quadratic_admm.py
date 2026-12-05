@@ -1163,8 +1163,8 @@ if __name__ == "__main__":
             f.write(f"iterations (vector rho): {log_vector.iters}\n")
             f.write(f"obj final (vector rho): {log_vector.obj_hist[-1]}\n")
 
-            f.write(f"iterations (scalar rho): {log_scalar["iters"]}\n")
-            f.write(f"obj final (scalar rho): {log_scalar["obj"][-1]}\n")
+            f.write(f"iterations (scalar rho): {log_scalar['iters']}\n")
+            f.write(f"obj final (scalar rho): {log_scalar['obj'][-1]}\n")
 
             # plot_cv_obj_twin_per_method
 
